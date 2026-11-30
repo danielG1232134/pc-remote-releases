@@ -4,7 +4,7 @@
 
 ## ⬇️ Скачать
 
-**[Скачать PCRemote-Setup.exe (последняя версия)](https://github.com/danielG1232134/pc-remote-releases/releases/latest/download/PCRemote-Setup.exe)**. Это Windows 10/11, Python и прочее ставить не нужно.
+**[Скачать PCRemote-Setup.exe (последняя версия)](https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe)**. Это Windows 10/11, Python и прочее ставить не нужно.
 
 1. Запусти `PCRemote-Setup.exe` → «Да» → **«Установить»**.
    Если Windows покажет «Windows защитила ваш компьютер», нажми «Подробнее» → «Выполнить в любом случае».
@@ -22,6 +22,6 @@
 
 ## Обновления
 
-PC Remote сам проверяет новые версии здесь и показывает кнопку «Обновить».
+PC Remote сам проверяет новые версии здесь (файл `latest.json`) и показывает кнопку «Обновить».
 
 Звуки во встроенном наборе взяты с Wikimedia Commons под свободными лицензиями (CC0, Public domain, CC BY / CC BY‑SA). Авторы указаны в `sounds/sounds.json` внутри программы.
