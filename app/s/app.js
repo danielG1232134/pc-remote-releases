@@ -66,15 +66,22 @@ async function lookupRelay(relay) {
     return msgs.length ? msgs[msgs.length - 1].message.trim() : null;
   } catch { return null; }
 }
+let lookupNetErr = false;
 async function findByCode(code) {
   const topic = "pcr-c-" + sha256hex("pcremote-code:" + code).slice(0, 28);
-  try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
-    const t = await (await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=15m`, { cache: "no-store", signal: ctl.signal })).text();
-    const msgs = t.trim().split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((m) => m && m.event === "message");
-    if (!msgs.length) return null;
-    return JSON.parse(msgs[msgs.length - 1].message);
-  } catch { return null; }
+  lookupNetErr = false;
+  for (let i = 0; i < 3; i++) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+    try {
+      const t = await (await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=20m`, { cache: "no-store", signal: ctl.signal })).text();
+      lookupNetErr = false;
+      const msgs = t.trim().split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((m) => m && m.event === "message");
+      if (msgs.length) return JSON.parse(msgs[msgs.length - 1].message);
+      if (i >= 1) return null;
+    } catch { lookupNetErr = true; } finally { clearTimeout(to); }
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+  return null;
 }
 function updateFav(id, patch) {
   const favs = getFavs(), f = favs.find((x) => x.id === id);
@@ -196,7 +203,7 @@ $("#pCode").addEventListener("input", (e) => {
 });
 async function tryPair(base, body) {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 6000);
+  const t = setTimeout(() => ctl.abort(), /trycloudflare/.test(base) ? 15000 : 5000);
   try {
     const r = await fetch(`${base}/api/pair`, { method: "POST", headers: { "Content-Type": "text/plain" }, body, signal: ctl.signal });
     const j = await r.json();
@@ -220,12 +227,20 @@ $("#pGo").onclick = async () => {
     if (!HOSTED && location.protocol.startsWith("http")) add(location.origin);  // компьютер, с которого открыто приложение
     const body = JSON.stringify({ code, mode: pairMode, name });
     let res = null, base = null;
-    for (const b of bases) {
-      $("#pGo").textContent = /trycloudflare/.test(b) ? "Подключаюсь через интернет…" : "Подключаюсь…";
-      res = await tryPair(b, body);
-      if (res) { base = b; break; }
+    bases.sort((a, b) => /trycloudflare/.test(b) - /trycloudflare/.test(a) || 0);
+    if (!SECURE) bases.reverse();  // дома (http) сначала пробуем домашний адрес
+    for (let round = 0; round < 2 && !res; round++) {
+      for (const b of bases) {
+        $("#pGo").textContent = /trycloudflare/.test(b) ? "Подключаюсь через интернет…" : "Подключаюсь…";
+        res = await tryPair(b, body);
+        if (res) { base = b; break; }
+      }
     }
-    if (!res) throw new Error("Компьютер с таким кодом не найден. Проверь код (он меняется каждые 10 минут) и что PC Remote на нём запущен.");
+    if (!res) {
+      if (!found && lookupNetErr) throw new Error("Нет связи с интернетом (не получилось проверить код). Проверь интернет на телефоне и нажми ещё раз.");
+      if (!found) throw new Error("Код не найден. Проверь, что он совпадает с кодом на экране компьютера сейчас (он меняется каждые 10 минут), и что PC Remote там запущен.");
+      throw new Error("Компьютер нашёлся, но не отвечает через интернет. Подожди 10 секунд и нажми «Подключиться» ещё раз.");
+    }
     if (!res.ok) throw new Error(res.j.error === "Неверный код" ? "Неверный код. Посмотри новый в панели PC Remote на компьютере." : res.j.error || "Ошибка");
     const j = res.j;
     const target = { id: Math.random().toString(36).slice(2, 10), host: base, token: j.token, name: j.pc_name, mode: j.mode,
