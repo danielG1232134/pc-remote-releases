@@ -1,6 +1,6 @@
 {
- "version": "3.9",
+ "version": "4.0",
  "url": "https://raw.githubusercontent.com/danielG1232134/pc-remote-releases/main/PCRemote-Setup.exe",
- "size": 87163204,
- "notes": "Тёмный экран: монитор чёрный, а картинка на телефоне идёт. Звук компьютера на телефоне. Меньше лага, режимы «Видео» и 60 к/с."
+ "size": 87164956,
+ "notes": "Приложение для телефона теперь работает и не дома: открывай его с постоянного адреса danielg1232134.github.io/pc-remote-releases/app\nQR в панели ведёт на новое приложение"
 }
