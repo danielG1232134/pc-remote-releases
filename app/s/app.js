@@ -1,6 +1,6 @@
 /* PC Remote 2 — приложение для телефона */
 "use strict";
-const APP_VERSION = "4.0";
+const APP_VERSION = "4.1";
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
 const SETUP_URL = "https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe";
@@ -227,13 +227,15 @@ $("#pGo").onclick = async () => {
     if (!HOSTED && location.protocol.startsWith("http")) add(location.origin);  // компьютер, с которого открыто приложение
     const body = JSON.stringify({ code, mode: pairMode, name });
     let res = null, base = null;
-    bases.sort((a, b) => /trycloudflare/.test(b) - /trycloudflare/.test(a) || 0);
-    if (!SECURE) bases.reverse();  // дома (http) сначала пробуем домашний адрес
+    // порядок: домашний адрес найденного компьютера → интернет → (в самом конце) компьютер, с которого открыто приложение
+    let wrong = null;
     for (let round = 0; round < 2 && !res; round++) {
       for (const b of bases) {
         $("#pGo").textContent = /trycloudflare/.test(b) ? "Подключаюсь через интернет…" : "Подключаюсь…";
-        res = await tryPair(b, body);
-        if (res) { base = b; break; }
+        const r = await tryPair(b, body);
+        if (!r) continue;
+        if (!r.ok && found && b === location.origin) { wrong = wrong || r; continue; }  // это не тот компьютер
+        res = r; base = b; break;
       }
     }
     if (!res) {
