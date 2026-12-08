@@ -128,7 +128,7 @@ function renderFavs() {
       ? `<span class="badge">⭐ навсегда</span>`
       : `<span class="badge tmp">до ${new Date(f.expires * 1000).toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" })}</span>`;
     return `<div class="fav" data-id="${f.id}">
-      <div class="pc">🖥️<i id="st-${f.id}"></i></div>
+      <div class="pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.4"/><path d="M8 20.5h8M12 16.5v4"/></svg><i id="st-${f.id}"></i></div>
       <div class="info"><div class="name"><span>${esc(f.name)}</span>${badge}</div><div class="meta" id="mt-${f.id}">${/trycloudflare/.test(f.host) ? "🌍 через интернет" : f.tunnel || f.relay ? "🏠 дома · 🌍 через интернет" : "🏠 дома"}</div></div>
       <button class="more" data-more="${f.id}">⋯</button></div>`;
   }).join("");
