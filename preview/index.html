@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.3.4">
+<link rel="stylesheet" href="s/style.css?v=4.3.5">
 </head>
 <body>
 
@@ -294,10 +294,10 @@
   <div class="sheet-head"><h3 id="appsTitle">Мои кнопки</h3><button class="btn small" id="appsEdit">Изменить</button></div>
   <div id="appsMain">
     <div class="link-box">
-      <div class="lb-title">🔗 Скопировал ссылку? Вставь — откроется на компьютере</div>
+      <div class="lb-title"><i data-ic="link" class="mi"></i> Скопировал ссылку? Вставь, откроется на компьютере</div>
       <div class="run-row">
         <input id="runCmd" type="text" inputmode="url" placeholder="Нажми сюда → «Вставить»" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <button class="btn small" id="pasteGo" title="Вставить из буфера">📋</button>
+        <button class="btn small" id="pasteGo" data-ic="copy" title="Вставить из буфера"></button>
         <button class="btn primary small" id="runGo">▶</button>
       </div>
       <div class="br-label">Сайты и ссылки открывать в:</div>
@@ -366,24 +366,24 @@
   <div class="sheet-head"><h3>Звук и приколы</h3><span id="volVal" class="muted"></span></div>
   <div class="audio-row">
     <button class="btn" id="audioBtn">📱 Звук компьютера на телефон</button>
-    <button class="btn small mute-spk" id="muteSpk" title="Без звука на компьютере">🔇 Без звука на ПК</button>
+    <button class="btn small mute-spk" id="muteSpk" title="Без звука на компьютере"><i data-ic="mute" class="bi"></i>Без звука на ПК</button>
   </div>
   <div id="volSliderRow" class="vol-row">
-    <button class="ibtn" id="volMute">🔇</button>
+    <button class="ibtn" id="volMute" data-ic="mute"></button>
     <input id="volSlider" type="range" min="0" max="100" value="50">
   </div>
   <div class="media-row">
-    <button class="rbtn" data-vol="-5">🔉</button>
+    <button class="rbtn" data-vol="-5" data-ic="speaker"></button>
     <button class="rbtn" data-key="prev">⏮</button>
     <button class="rbtn big" data-key="play">⏯</button>
     <button class="rbtn" data-key="next">⏭</button>
-    <button class="rbtn" data-vol="+5">🔊</button>
+    <button class="rbtn" data-vol="+5" data-ic="sound"></button>
   </div>
   <div class="seg snd-tabs" id="sndTabs">
-    <button data-v="my" class="on">🎵 Звуки</button>
-    <button data-v="find">🔎 Найти новый</button>
-    <button data-v="say">🗣 Сказать</button>
-    <button data-v="photo">🖼 Фото</button>
+    <button data-v="my" class="on"><i data-ic="music" class="bi"></i>Звуки</button>
+    <button data-v="find"><i data-ic="search" class="bi"></i>Найти</button>
+    <button data-v="say"><i data-ic="mic" class="bi"></i>Сказать</button>
+    <button data-v="photo"><i data-ic="image" class="bi"></i>Фото</button>
   </div>
   <div id="sndMy">
     <div class="row-between snd-bar">
@@ -441,8 +441,8 @@
   </div>
   <div id="filesPath" class="files-path"></div>
   <div class="chips">
-    <button id="filesUp">⬆️ Наверх</button>
-    <label class="chip-up" id="filesUploadWrap">⬆️ Загрузить сюда файл<input type="file" id="filesUpload" multiple hidden></label>
+    <button id="filesUp"><i data-ic="arrowup" class="bi"></i>Наверх</button>
+    <label class="chip-up" id="filesUploadWrap"><i data-ic="upload" class="bi"></i>Загрузить сюда файл<input type="file" id="filesUpload" multiple hidden></label>
   </div>
   <div id="filesUpStatus" class="files-up hidden"></div>
   <div id="filesList" class="files-list"></div>
@@ -454,7 +454,7 @@
   <div id="verCard" class="ver-card"></div>
   <div class="section-t">Окна компьютера</div>
   <div class="chips">
-    <button data-sheet="wins">🪟 Свернуть / закрыть окна</button>
+    <button data-sheet="wins"><i data-ic="windows" class="bi"></i>Свернуть / закрыть окна</button>
   </div>
   <div class="section-t">Клавиши</div>
   <div class="chips">
@@ -474,10 +474,10 @@
   <div class="section-t">Буфер обмена (телефон ⇄ компьютер)</div>
   <textarea id="clipText" placeholder="Текст или ссылка…"></textarea>
   <div class="chips">
-    <button id="clipToPc">⬆️ Отправить на компьютер</button>
-    <button id="clipFromPc">⬇️ Взять с компьютера</button>
-    <button id="clipOpen">🔗 Открыть на компьютере</button>
-    <button id="clipCopy">📋 Скопировать на телефон</button>
+    <button id="clipToPc"><i data-ic="upload" class="bi"></i>Отправить на компьютер</button>
+    <button id="clipFromPc"><i data-ic="download" class="bi"></i>Взять с компьютера</button>
+    <button id="clipOpen"><i data-ic="link" class="bi"></i>Открыть на компьютере</button>
+    <button id="clipCopy"><i data-ic="copy" class="bi"></i>Скопировать на телефон</button>
   </div>
   <div class="section-t">Картинка</div>
   <div class="seg" id="quality">
@@ -497,17 +497,17 @@
   <input id="csize" type="range" min="20" max="56" step="2" value="32">
   <div class="section-t">Компьютер</div>
   <div class="chips">
-    <a id="moreDl" class="chip-link" href="#" download>💻 Скачать PC Remote</a>
-    <button data-dark="1">🌑 Тёмный экран</button>
-    <button data-power="screen_off">💤 Выключить монитор</button>
-    <button data-power="lock">🔒 Заблокировать</button>
-    <button data-power="sleep">💤 Сон</button>
-    <button data-power="restart">🔄 Перезагрузить</button>
-    <button data-power="shutdown" class="danger">⏻ Выключить</button>
+    <a id="moreDl" class="chip-link" href="#" download><i data-ic="laptop" class="bi"></i>Скачать PC Remote</a>
+    <button data-dark="1"><i data-ic="moon" class="bi"></i>Тёмный экран</button>
+    <button data-power="screen_off"><i data-ic="monitor" class="bi"></i>Выключить монитор</button>
+    <button data-power="lock"><i data-ic="lock" class="bi"></i>Заблокировать</button>
+    <button data-power="sleep"><i data-ic="moon" class="bi"></i>Сон</button>
+    <button data-power="restart"><i data-ic="restart" class="bi"></i>Перезагрузить</button>
+    <button data-power="shutdown" class="danger"><i data-ic="power" class="bi"></i>Выключить</button>
   </div>
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.3.4"></script>
+<script src="s/app.js?v=4.3.5"></script>
 </body>
 </html>

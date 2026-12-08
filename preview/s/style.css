@@ -136,6 +136,16 @@ h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.01em; }
 .badge .ic-svg.bi { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; }
 #topbar .seg button .ti .ic-svg { width: 17px; height: 17px; }
 .more .ic-svg { width: 20px; height: 20px; }
+.chips button .ic-svg.bi { margin-right: 7px; }
+#pasteGo .ic-svg, #volMute .ic-svg { width: 20px; height: 20px; }
+.frow .fic .ic-svg { width: 21px; height: 21px; color: #9aa3ba; }
+.frow .fdl .ic-svg { width: 19px; height: 19px; color: var(--muted); }
+.lb-title .ic-svg.mi { width: 15px; height: 15px; }
+.audio-row .ic-svg.bi, .mute-spk .ic-svg.bi { margin-right: 7px; }
+.snd-tabs button .ic-svg.bi { margin-right: 5px; width: 15px; height: 15px; }
+.media-row .rbtn .ic-svg { width: 22px; height: 22px; }
+.app .ic .ic-svg { width: 28px; height: 28px; }
+.app.add .ic .ic-svg { color: var(--muted); }
 #dock button:active { background: #ffffff10; color: var(--text); }
 #dock button:active span { transform: translateY(-1px) scale(1.06); }
 

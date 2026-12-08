@@ -54,6 +54,26 @@ const ICONS = {
   download: '<path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 19.5h14"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   signal: '<path d="M4.5 11a10.5 10.5 0 0 1 15 0M7.5 14a6.3 6.3 0 0 1 9 0"/><path d="M12 17.5h.01"/>',
+  moon: '<path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  restart: '<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 20v-5h-5"/>',
+  power: '<path d="M12 3.5v8"/><path d="M7 6.5a7 7 0 1 0 10 0"/>',
+  link: '<path d="M9.5 14.5l5-5"/><path d="M10.5 6.5l1.4-1.4a3.8 3.8 0 0 1 5.4 5.4L15.9 12"/><path d="M13.5 17.5l-1.4 1.4a3.8 3.8 0 0 1-5.4-5.4L8.1 12"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  upload: '<path d="M12 15.5V4.5M8 8.5l4-4 4 4"/><path d="M5 20h14"/>',
+  arrowup: '<path d="M12 19V6M6 12l6-6 6 6"/>',
+  mute: '<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',
+  file: '<path d="M6 3h7.5L19 8.5V21H6z"/><path d="M13 3v6h6"/>',
+  image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.5-4 3.5 2.6L16 13l4 3.5"/>',
+  video: '<rect x="3" y="6" width="12.5" height="12" rx="2"/><path d="M15.5 10l5.5-3v10l-5.5-3z"/>',
+  music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  archive: '<rect x="4" y="4" width="16" height="16" rx="2.2"/><path d="M11 4v4M13 4v4M11 12h2v3.5h-2z"/>',
+  doc: '<path d="M6 3h7.5L19 8.5V21H6z"/><path d="M13 3v6h6"/><path d="M9 13h6M9 16.5h6"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.3M12 18.2v2.3M4.4 7.5l2 1.1M17.6 15.4l2 1.1M4.4 16.5l2-1.1M17.6 8.6l2-1.1"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/>',
+  speaker: '<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M9 21h6"/>',
 };
 function icon(name, cls) { return `<svg class="ic-svg${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`; }
 function hydrateIcons(root) { (root || document).querySelectorAll("[data-ic]").forEach((el) => { el.innerHTML = icon(el.dataset.ic); }); }
@@ -1001,7 +1021,7 @@ function setVol(v) {
   if (v) {
     if (document.activeElement !== $("#volSlider")) $("#volSlider").value = v.level;
     $("#volVal").textContent = v.muted ? "без звука" : v.level + "%";
-    $("#volMute").textContent = v.muted ? "🔇" : "🔈";
+    $("#volMute").innerHTML = icon(v.muted ? "mute" : "speaker");
   } else $("#volVal").textContent = "";
 }
 function volBtn(a) {
@@ -1168,8 +1188,8 @@ function setAudio(on) {
 function renderAudio() {
   $("#audioBtn").classList.toggle("on", audioOn);
   $("#audioBtn2").classList.toggle("on", audioOn);
-  $("#audioBtn2").textContent = audioOn ? "📱 Звук: ВКЛ" : "📱 Звук на телефон";
-  $("#audioBtn").innerHTML = audioOn ? "📱 Звук на телефоне: <b>ВКЛ</b>" : "📱 Звук компьютера на телефон";
+  $("#audioBtn2").innerHTML = icon("phone", "bi") + (audioOn ? "Звук: ВКЛ" : "Звук на телефон");
+  $("#audioBtn").innerHTML = icon("phone", "bi") + (audioOn ? "Звук на телефоне: <b>ВКЛ</b>" : "Звук компьютера на телефон");
 }
 $("#audioBtn").onclick = () => setAudio(!audioOn);
 $("#audioBtn2").onclick = () => setAudio(!audioOn);
@@ -1179,7 +1199,7 @@ $("#muteSpk").onclick = () => {
 };
 /* тёмный экран */
 let darkOn = false;
-function renderDark() { $$("[data-dark]").forEach((b) => { b.classList.toggle("on", darkOn); b.textContent = darkOn ? "🌑 Тёмный экран: ВКЛ" : "🌑 Тёмный экран"; }); }
+function renderDark() { $$("[data-dark]").forEach((b) => { b.classList.toggle("on", darkOn); b.innerHTML = icon("moon", "bi") + (darkOn ? "Тёмный экран: ВКЛ" : "Тёмный экран"); }); }
 document.addEventListener("click", (e) => {
   if (!e.target.closest("[data-dark]")) return;
   darkOn = !darkOn; send({ t: "blackout", on: darkOn }); renderDark();
@@ -1222,7 +1242,7 @@ function openSheet(name) {
 /* ═════════════ файлы компьютера ═════════════ */
 let filesCur = null;  // текущая папка (null = список дисков)
 const fmtSize = (n) => n < 1024 ? n + " Б" : n < 1048576 ? (n / 1024).toFixed(0) + " КБ" : n < 1073741824 ? (n / 1048576).toFixed(1) + " МБ" : (n / 1073741824).toFixed(2) + " ГБ";
-const ficon = (e) => e.dir ? "📁" : /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(e.name) ? "🖼️" : /\.(mp4|mov|mkv|avi|webm)$/i.test(e.name) ? "🎬" : /\.(mp3|wav|m4a|aac|flac|ogg)$/i.test(e.name) ? "🎵" : /\.(zip|rar|7z|tar|gz)$/i.test(e.name) ? "🗜️" : /\.(pdf)$/i.test(e.name) ? "📕" : /\.(docx?|txt|rtf|odt)$/i.test(e.name) ? "📄" : /\.(exe|msi|bat)$/i.test(e.name) ? "⚙️" : "📄";
+const ficon = (e) => icon(e.dir ? "folder" : /\.(jpe?g|png|gif|webp|heic|bmp|svg)$/i.test(e.name) ? "image" : /\.(mp4|mov|mkv|avi|webm)$/i.test(e.name) ? "video" : /\.(mp3|wav|m4a|aac|flac|ogg)$/i.test(e.name) ? "music" : /\.(zip|rar|7z|tar|gz)$/i.test(e.name) ? "archive" : /\.(exe|msi|bat)$/i.test(e.name) ? "gear" : /\.(docx?|txt|rtf|odt|pdf)$/i.test(e.name) ? "doc" : "file");
 async function filesLoad(path) {
   if (!cur) return;
   $("#filesList").innerHTML = `<div class="files-empty">Загружаю…</div>`;
@@ -1238,7 +1258,7 @@ async function filesLoad(path) {
     if (!es.length) { $("#filesList").innerHTML = `<div class="files-empty">Папка пустая</div>`; return; }
     $("#filesList").innerHTML = es.map((e) => `<div class="frow" data-dir="${e.dir ? 1 : 0}" data-path="${esc(e.path)}" data-name="${esc(e.name)}">
       <span class="fic">${ficon(e)}</span><span class="fn">${esc(e.name)}</span>
-      ${e.dir ? '<span class="fsz">›</span>' : `<span class="fsz">${fmtSize(e.size)}</span><span class="fdl">⬇️</span>`}</div>`).join("");
+      ${e.dir ? '<span class="fsz">›</span>' : `<span class="fsz">${fmtSize(e.size)}</span><span class="fdl">${icon("download")}</span>`}</div>`).join("");
   } catch { $("#filesList").innerHTML = `<div class="files-empty">Нет связи с компьютером</div>`; }
 }
 function filesOpen() { filesLoad(filesCur ? filesCur.path : ""); }
@@ -1352,7 +1372,7 @@ function renderApps() {
   $("#appGrid").innerHTML = info.apps.map((a) => `
     <button class="app" data-app="${a.id}"><span class="del" data-del="${a.id}">✕</span>${a.private ? `<span class="badge-priv">🕶</span>` : ""}
       <span class="ic">${tileIcon(a)}</span><span class="nm">${esc(a.name)}</span></button>`).join("")
-    + (has ? `<button class="app add" data-addopen="1"><span class="ic">＋</span><span class="nm">Добавить</span></button>` : "");
+    + (has ? `<button class="app add" data-addopen="1"><span class="ic">${icon("plus")}</span><span class="nm">Добавить</span></button>` : "");
   if (allApps) renderAllApps();
 }
 function showAdd(on, tab) {
