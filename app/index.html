@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.3.2">
+<link rel="stylesheet" href="s/style.css?v=4.3">
 </head>
 <body>
 
@@ -30,20 +30,21 @@
   <div id="empty" class="empty-state hidden">
     <div class="big-emoji">📡</div>
     <h2>Пока пусто</h2>
-    <p class="muted">Введи код с компьютера, и он появится здесь.</p>
+    <p class="muted">Введи код с экрана компьютера и выбери «Навсегда ⭐» — компьютер появится здесь.</p>
   </div>
-  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/">🌍 Открой новую версию — работает везде</a>
+  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/">🌍 Это приложение работает только дома. Нажми, чтобы открыть новое — оно работает везде</a>
   <button id="btnPair" class="btn primary wide">＋ Подключиться по коду</button>
-  <a id="dlBtn" class="btn wide-soft" href="download" download>💻 Скачать для компьютера</a>
-  <p id="installHint" class="hint hidden">Добавь на экран «Домой»: <b>Поделиться</b> → <b>«На экран „Домой“»</b>.</p>
+  <a id="dlBtn" class="btn wide-soft" href="download" download>💻 Скачать PC Remote для компьютера</a>
+  <p class="hint">Установи PC Remote на любой компьютер — и подключайся к нему по коду с телефона или из браузера на другом компьютере.</p>
+  <p id="installHint" class="hint hidden">Совет: в Safari нажми <b>Поделиться</b> → <b>«На экран „Домой“»</b> и открывай PC Remote с иконки.</p>
 </section>
 
 <!-- ═══════════ как установить на iPhone ═══════════ -->
 <div id="guide" class="hidden">
   <div class="guide-card">
     <div class="logo big">🖥️</div>
-    <h2>Добавь на экран «Домой»</h2>
-    <p class="muted">Займёт пару секунд, и PC Remote откроется как обычное приложение.</p>
+    <h2>Установи PC Remote</h2>
+    <p class="muted">Это займёт 10 секунд — и приложение будет на экране, как обычное.</p>
     <ol class="steps">
       <li><span class="n">1</span><span>Нажми <b>Поделиться</b> <span class="ios-ico">⬆︎</span> внизу Safari<br><span class="muted small">(или «⋯» → «Поделиться»)</span></span></li>
       <li><span class="n">2</span><span>Выбери <b>«На экран „Домой“»</b> → <b>«Добавить»</b></span></li>
@@ -58,7 +59,7 @@
 <div id="pairSheet" class="modal hidden">
   <div class="modal-card">
     <h2>Подключиться</h2>
-    <p class="muted small" style="margin:0 0 4px">Введи код с экрана компьютера.</p>
+    <p class="muted small" style="margin:0 0 4px">Введи код с экрана компьютера — он находится сам, дома и через интернет.</p>
     <input id="pCode" class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="000 000" autocomplete="one-time-code">
     <label>На сколько</label>
     <div class="seg" id="pMode">
@@ -508,6 +509,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.3.2"></script>
+<script src="s/app.js?v=4.3"></script>
 </body>
 </html>

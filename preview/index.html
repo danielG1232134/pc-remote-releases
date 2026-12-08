@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PC Remote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PC Remote">
+<meta name="theme-color" content="#0b0d12">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="s/icons/icon-180.png">
+<link rel="icon" href="s/icons/icon-192.png">
+<link rel="manifest" href="s/manifest.json">
+<link rel="stylesheet" href="s/style.css?v=4.3.2">
+</head>
+<body>
+
+<!-- ═══════════ Мои компьютеры ═══════════ -->
+<section id="home" class="screen active">
+  <header class="home-head">
+    <div class="logo">🖥️</div>
+    <div>
+      <h1>PC Remote</h1>
+      <p class="muted">Мои компьютеры</p>
+    </div>
+  </header>
+  <div id="favs"></div>
+  <div id="empty" class="empty-state hidden">
+    <div class="big-emoji">📡</div>
+    <h2>Пока пусто</h2>
+    <p class="muted">Введи код с компьютера, и он появится здесь.</p>
+  </div>
+  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/">🌍 Открой новую версию — работает везде</a>
+  <button id="btnPair" class="btn primary wide">＋ Подключиться по коду</button>
+  <a id="dlBtn" class="btn wide-soft" href="download" download>💻 Скачать для компьютера</a>
+  <p id="installHint" class="hint hidden">Добавь на экран «Домой»: <b>Поделиться</b> → <b>«На экран „Домой“»</b>.</p>
+</section>
+
+<!-- ═══════════ как установить на iPhone ═══════════ -->
+<div id="guide" class="hidden">
+  <div class="guide-card">
+    <div class="logo big">🖥️</div>
+    <h2>Добавь на экран «Домой»</h2>
+    <p class="muted">Займёт пару секунд, и PC Remote откроется как обычное приложение.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><span>Нажми <b>Поделиться</b> <span class="ios-ico">⬆︎</span> внизу Safari<br><span class="muted small">(или «⋯» → «Поделиться»)</span></span></li>
+      <li><span class="n">2</span><span>Выбери <b>«На экран „Домой“»</b> → <b>«Добавить»</b></span></li>
+      <li><span class="n">3</span><span>Открой <b>PC Remote</b> с экрана «Домой» и введи код</span></li>
+    </ol>
+    <div id="guideCode" class="guide-code hidden"></div>
+    <button class="btn" id="guideSkip">Продолжить в браузере</button>
+  </div>
+</div>
+
+<!-- ═══════════ Код ═══════════ -->
+<div id="pairSheet" class="modal hidden">
+  <div class="modal-card">
+    <h2>Подключиться</h2>
+    <p class="muted small" style="margin:0 0 4px">Введи код с экрана компьютера.</p>
+    <input id="pCode" class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="000 000" autocomplete="one-time-code">
+    <label>На сколько</label>
+    <div class="seg" id="pMode">
+      <button data-v="once">Один раз</button>
+      <button data-v="1h">1 час</button>
+      <button data-v="24h">24 часа</button>
+      <button data-v="forever" class="on">Навсегда ⭐</button>
+    </div>
+    <p class="muted small" id="pModeHint"></p>
+    <label>Имя этого устройства</label>
+    <input id="pName" type="text" maxlength="40" placeholder="iPhone">
+    <button class="link-btn" id="pHostToggle">Адрес компьютера вручную ›</button>
+    <input id="pHost" class="hidden" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="192.168.1.10 или https://…">
+    <p id="pErr" class="err"></p>
+    <div class="row">
+      <button class="btn" id="pCancel">Отмена</button>
+      <button class="btn primary" id="pGo">Подключиться</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ Управление ═══════════ -->
+<section id="control" class="screen">
+  <div id="viewport">
+    <canvas id="canvas"></canvas>
+    <div id="cursor"></div>
+  </div>
+
+  <!-- кнопка вернуть панели -->
+  <button id="showUi">☰</button>
+
+  <!-- 🕹 мышь-джойстик -->
+  <div id="mjoy" class="hidden">
+    <div id="mjoyPad"><div id="mjoyKnob"></div></div>
+    <div class="mjoy-btns">
+      <button data-ms="1" class="ms">▲</button>
+      <button data-mb="left" class="mb big">ЛКМ</button>
+      <button data-mb="right" class="mb">ПКМ</button>
+      <button data-ms="-1" class="ms">▼</button>
+    </div>
+  </div>
+
+  <!-- 📺 пульт -->
+  <div id="remote" class="hidden">
+    <div class="pad-wrap">
+      <div id="pad">
+        <div class="pad-hint">
+          <div class="pad-icon">👆</div>
+          Веди пальцем — мышь едет<br>Тап — клик · Два пальца — прокрутка<br>Тап двумя — правый клик · Удержать — тащить
+        </div>
+        <div id="padDot"></div>
+        <div id="padScroll" title="Прокрутка"><span>⇅</span></div>
+      </div>
+      <div class="pad-btns">
+        <button id="padL">ЛКМ</button>
+        <button id="padR">ПКМ</button>
+      </div>
+    </div>
+    <div class="remote-side">
+      <div class="remote-row">
+        <button class="rbtn" data-key="prev">⏮</button>
+        <button class="rbtn big" data-key="play">⏯</button>
+        <button class="rbtn" data-key="next">⏭</button>
+      </div>
+      <div class="remote-row">
+        <button class="rbtn" data-vol="-5">🔉</button>
+        <button class="rbtn" data-vol="mute">🔇</button>
+        <button class="rbtn" data-vol="+5">🔊</button>
+      </div>
+      <div class="remote-row small">
+        <button class="rbtn" data-key="left">⏪</button>
+        <button class="rbtn" data-key="space">Пробел</button>
+        <button class="rbtn" data-key="f">⛶ F</button>
+        <button class="rbtn" data-key="esc">Esc</button>
+        <button class="rbtn" data-key="right">⏩</button>
+      </div>
+      <div class="remote-row small">
+        <button class="rbtn" data-dark="1">🌑 Тёмный экран</button>
+        <button class="rbtn" id="audioBtn2">📱 Звук на телефон</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎮 игра -->
+  <div id="game" class="hidden">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div class="g-hint" id="gHint">
+      <span>⬅ джойстик (WASD)</span>
+      <span>камера: веди пальцем ➡</span>
+    </div>
+    <div class="g-top">
+      <button class="gbtn sm" data-gx="exit">‹</button>
+      <button class="gbtn sm" data-gk="esc">Esc</button>
+      <button class="gbtn sm" data-gk="tab">Tab</button>
+      <button class="gbtn sm" data-gk="1">1</button>
+      <button class="gbtn sm" data-gk="2">2</button>
+      <button class="gbtn sm" data-gk="3">3</button>
+      <button class="gbtn sm" data-gk="4">4</button>
+      <button class="gbtn sm" data-gk="m">M</button>
+      <button class="gbtn sm" data-gx="kb">⌨️</button>
+      <button class="gbtn sm" data-gx="alttab">⧉</button>
+    </div>
+    <div class="g-left">
+      <button class="gbtn" data-gt="shift">🏃<small>Бег</small></button>
+      <button class="gbtn" data-gk="q">Q</button>
+      <button class="gbtn" data-gk="e">E</button>
+    </div>
+    <div class="g-right">
+      <button class="gbtn" data-gk="r">R</button>
+      <button class="gbtn" data-gk="f">F</button>
+      <button class="gbtn" data-gk="ctrl">⤓<small>Присесть</small></button>
+      <button class="gbtn big aim" data-gm="right">🎯<small>Прицел</small></button>
+      <button class="gbtn big jump" data-gk="space">⤒<small>Прыжок</small></button>
+      <button class="gbtn huge fire" data-gm="left">🔥<small>Огонь</small></button>
+    </div>
+    <div id="rotateHint" class="hidden">
+      <div class="rot-icon">📱↻</div>
+      <div>Поверни телефон горизонтально<br><span class="muted small">(выключи «Блокировку ориентации» в Пункте управления)</span></div>
+      <button class="btn small" id="rotateOk">Играть так</button>
+    </div>
+  </div>
+
+  <!-- верх -->
+  <div id="topbar">
+    <button class="ibtn" id="btnBack">‹</button>
+    <div class="title">
+      <div id="tName">Компьютер</div>
+      <div id="tStatus" class="muted small">подключение…</div>
+    </div>
+    <div class="seg mini" id="viewMode">
+      <button data-v="screen" class="on">🖥<span>Экран</span></button>
+      <button data-v="game">🎮<span>Игра</span></button>
+    </div>
+    <button class="ibtn wide" id="btnInput">🖱️</button>
+    <button class="ibtn" id="btnHideUi" title="Скрыть панели">⤢</button>
+    <button class="ibtn hidden" id="btnMonitor">①</button>
+  </div>
+
+  <!-- низ -->
+  <nav id="dock">
+    <button data-sheet="kb"><span>⌨️</span>Клавиатура</button>
+    <button id="btnAltTab"><span>⧉</span>Окна</button>
+    <button data-sheet="apps"><span>🚀</span>Программы</button>
+    <button data-sheet="vol"><span>🔊</span>Звуки</button>
+    <button data-sheet="files"><span>📁</span>Файлы</button>
+    <button data-sheet="more"><span>⋯</span>Ещё</button>
+  </nav>
+
+  <!-- Alt-Tab: окно выбора висит, пока не выберешь -->
+  <div id="atPanel" class="hidden">
+    <div class="at-title">Выбор окна <span class="muted small">— стрелками или нажми на окно мышкой</span></div>
+    <div class="at-row">
+      <button class="at-btn" data-at="prev">◀</button>
+      <button class="at-btn ok" data-at="done">✓ Открыть</button>
+      <button class="at-btn" data-at="next">▶</button>
+      <button class="at-btn x" data-at="cancel">✕</button>
+    </div>
+  </div>
+
+  <!-- над клавиатурой iPhone -->
+  <div id="kbbar" class="hidden">
+    <div class="kbrow">
+      <button data-k="esc">Esc</button>
+      <button data-k="tab">Tab</button>
+      <button data-mod="ctrl">Ctrl</button>
+      <button data-mod="alt">Alt</button>
+      <button data-mod="win">Win</button>
+      <button data-mod="shift">⇧</button>
+      <button data-k="backspace">⌫</button>
+      <button data-k="enter" class="acc">⏎</button>
+    </div>
+    <div class="kbrow" id="kbNav">
+      <button data-k="left">←</button>
+      <button data-k="up">↑</button>
+      <button data-k="down">↓</button>
+      <button data-k="right">→</button>
+      <button data-k="delete">Del</button>
+      <button data-kx="fn">Fn</button>
+      <button data-kx="text">📝</button>
+      <button data-kx="hide">✕</button>
+    </div>
+    <div class="kbrow scroll hidden" id="kbFn">
+      <button data-kx="fn">←</button>
+      <button data-k="f1">F1</button><button data-k="f2">F2</button><button data-k="f3">F3</button>
+      <button data-k="f4">F4</button><button data-k="f5">F5</button><button data-k="f6">F6</button>
+      <button data-k="f7">F7</button><button data-k="f8">F8</button><button data-k="f9">F9</button>
+      <button data-k="f10">F10</button><button data-k="f11">F11</button><button data-k="f12">F12</button>
+      <button data-k="home">Home</button><button data-k="end">End</button>
+      <button data-k="pageup">PgUp</button><button data-k="pagedown">PgDn</button>
+    </div>
+  </div>
+  <textarea id="kbInput" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+  <div id="connOverlay" class="hidden">
+    <div class="spinner"></div>
+    <div id="connText">Подключаюсь…</div>
+    <button class="btn" id="connBack">Назад</button>
+  </div>
+</section>
+
+<!-- ═══════════ панели ═══════════ -->
+<div id="sheetBg" class="hidden"></div>
+
+<div class="sheet" id="sheet-text">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Написать текст</h3><button class="btn small" id="txtLive">⌨️ Печатать сразу</button></div>
+  <textarea id="txtArea" placeholder="Напиши или надиктуй 🎤 — текст напечатается на компьютере"></textarea>
+  <div class="row">
+    <button class="btn" id="txtSend">Отправить</button>
+    <button class="btn primary" id="txtSendEnter">Отправить + Enter</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-wins">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Окна и вкладки</h3><button class="ibtn" id="winsRefresh">↻</button></div>
+  <div class="chips">
+    <button data-act="min_fg">🔽 Свернуть активное</button>
+    <button data-combo="win+d">🖥 Рабочий стол</button>
+    <button data-combo="win+tab">Все окна</button>
+    <button data-combo="ctrl+shift+tab">‹ Вкладка</button>
+    <button data-combo="ctrl+tab">Вкладка ›</button>
+    <button data-combo="ctrl+t">＋ Вкладка</button>
+    <button data-combo="ctrl+w">✕ Вкладка</button>
+    <button data-combo="ctrl+win+left">‹ Стол</button>
+    <button data-combo="ctrl+win+right">Стол ›</button>
+  </div>
+  <div id="winList" class="list"></div>
+</div>
+
+<div class="sheet" id="sheet-apps">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="appsTitle">Мои кнопки</h3><button class="btn small" id="appsEdit">Изменить</button></div>
+  <div id="appsMain">
+    <div class="link-box">
+      <div class="lb-title">🔗 Скопировал ссылку? Вставь — откроется на компьютере</div>
+      <div class="run-row">
+        <input id="runCmd" type="text" inputmode="url" placeholder="Нажми сюда → «Вставить»" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn small" id="pasteGo" title="Вставить из буфера">📋</button>
+        <button class="btn primary small" id="runGo">▶</button>
+      </div>
+      <div class="br-label">Сайты и ссылки открывать в:</div>
+      <div class="br-pick" id="linkBr"></div>
+    </div>
+    <div id="appGrid" class="app-grid"></div>
+    <div id="appsEmpty" class="empty-box hidden">
+      <div class="big-emoji">✨</div>
+      <b>Здесь будут твои кнопки</b>
+      <p class="muted small">Добавь программы и сайты, которые открываешь чаще всего — они будут только на этом компьютере.</p>
+      <button class="btn primary" data-addopen="1">＋ Добавить кнопку</button>
+    </div>
+  </div>
+  <div id="addView" class="hidden">
+    <div class="seg" id="addTabs">
+      <button data-v="app" class="on">🖥 Программа</button>
+      <button data-v="site">🌐 Сайт</button>
+      <button data-v="cmd">⚙ Своё</button>
+    </div>
+    <div id="addApp" class="add-pane">
+      <input id="allSearch" type="search" placeholder="🔍 Найти программу на компьютере" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div id="allList" class="list"></div>
+    </div>
+    <div id="addSite" class="add-pane hidden">
+      <div class="site-preview"><img id="sitePrev" alt=""><span id="siteName">Сайт</span></div>
+      <input id="siteUrl" type="url" inputmode="url" placeholder="Адрес, например youtube.com" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input id="siteTitle" type="text" placeholder="Название кнопки">
+      <div class="chips quick" id="siteQuick">
+        <button data-site="youtube.com">YouTube</button><button data-site="twitch.tv">Twitch</button>
+        <button data-site="netflix.com">Netflix</button><button data-site="kinopoisk.ru">Кинопоиск</button>
+        <button data-site="vk.com">VK</button><button data-site="web.telegram.org">Telegram</button>
+        <button data-site="claude.ai">Claude</button><button data-site="chatgpt.com">ChatGPT</button>
+      </div>
+      <div class="br-label">Открывать в браузере</div>
+      <div class="br-pick" id="siteBr"></div>
+      <button class="btn primary wide-btn" id="siteSave">＋ Добавить сайт</button>
+    </div>
+    <div id="addCmd" class="add-pane hidden">
+      <div class="row">
+        <input id="aIcon" type="text" maxlength="4" placeholder="🚀" class="emoji-in">
+        <input id="aName" type="text" placeholder="Название">
+      </div>
+      <input id="aCmd" type="text" placeholder="Сайт, видео, программа, файл или папка" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="btn primary wide-btn" id="aSave">＋ Добавить</button>
+    </div>
+    <button class="btn wide-soft" id="addBack">‹ Готово</button>
+  </div>
+</div>
+
+<!-- меню кнопки (долгое нажатие) -->
+<div id="tileMenu" class="modal hidden">
+  <div class="modal-card menu-card">
+    <h2 id="tmTitle">Кнопка</h2>
+    <div id="tmOpenIn" class="hidden">
+      <div class="br-label">Открыть сейчас в…</div>
+      <div class="tm-browsers" id="tmBrowsers"></div>
+    </div>
+    <button class="btn wide-btn" id="tmRename">✏️ Переименовать</button>
+    <button class="btn wide-btn danger-btn" id="tmDelete">🗑 Удалить кнопку</button>
+    <button class="btn wide-btn" id="tmCancel">Отмена</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-vol">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Звук и приколы</h3><span id="volVal" class="muted"></span></div>
+  <div class="audio-row">
+    <button class="btn" id="audioBtn">📱 Звук компьютера на телефон</button>
+    <button class="btn small mute-spk" id="muteSpk" title="Без звука на компьютере">🔇 Без звука на ПК</button>
+  </div>
+  <div id="volSliderRow" class="vol-row">
+    <button class="ibtn" id="volMute">🔇</button>
+    <input id="volSlider" type="range" min="0" max="100" value="50">
+  </div>
+  <div class="media-row">
+    <button class="rbtn" data-vol="-5">🔉</button>
+    <button class="rbtn" data-key="prev">⏮</button>
+    <button class="rbtn big" data-key="play">⏯</button>
+    <button class="rbtn" data-key="next">⏭</button>
+    <button class="rbtn" data-vol="+5">🔊</button>
+  </div>
+  <div class="seg snd-tabs" id="sndTabs">
+    <button data-v="my" class="on">🎵 Звуки</button>
+    <button data-v="find">🔎 Найти новый</button>
+    <button data-v="say">🗣 Сказать</button>
+    <button data-v="photo">🖼 Фото</button>
+  </div>
+  <div id="sndMy">
+    <div class="row-between snd-bar">
+      <div class="chips cats" id="sndCats"></div>
+      <button class="btn small stop-btn" id="sndStop">⏹</button>
+    </div>
+    <div id="sndGrid" class="snd-grid"></div>
+    <label class="btn wide-soft file-btn">＋ Загрузить свой звук с телефона<input type="file" id="sndFile" accept="audio/*,.mp3,.m4a,.wav,.aac"></label>
+    <p class="muted small center">Долгое нажатие на свой звук — удалить</p>
+  </div>
+  <div id="sndFind" class="hidden">
+    <div class="run-row">
+      <input id="sndQ" type="search" placeholder="Например: pig, laugh, airhorn, взрыв…" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="btn primary small" id="sndGo">Найти</button>
+    </div>
+    <div class="chips quick" id="sndQuick">
+      <button data-q="pig oink">🐷 Свинья</button><button data-q="laugh">😂 Смех</button><button data-q="air horn">📯 Дудка</button>
+      <button data-q="applause">👏 Аплодисменты</button><button data-q="drum roll">🥁 Барабаны</button><button data-q="cat meow">🐱 Кошка</button>
+      <button data-q="dog bark">🐶 Собака</button><button data-q="explosion">💥 Взрыв</button><button data-q="scream">😱 Крик</button>
+      <button data-q="fail trombone">🎺 Провал</button><button data-q="cartoon">🤪 Мультяшные</button><button data-q="crickets">🦗 Тишина</button>
+    </div>
+    <div id="sndResults" class="list"></div>
+    <p class="muted small center">Ищи лучше по-английски: airhorn, laugh, fail, pig, wow…</p>
+  </div>
+  <div id="sndPhoto" class="hidden">
+    <label class="photo-pick" id="photoPick">
+      <img id="photoPrev" alt="" class="hidden">
+      <span id="photoHint">📷 Выбери фото — оно появится на экране компьютера</span>
+      <input type="file" id="photoFile" accept="image/*">
+    </label>
+    <div class="seg" id="photoMode"><button data-v="full" class="on">На весь экран</button><button data-v="window">Окошком</button></div>
+    <div class="seg" id="photoSec"><button data-v="5">5 сек</button><button data-v="15" class="on">15 сек</button><button data-v="0">Пока не закрою</button></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="photoHide">✕ Убрать</button>
+      <button class="btn primary" id="photoShow">🖼 Показать на компьютере</button>
+    </div>
+    <p class="muted small center">На компьютере картинка закрывается кликом или Esc.</p>
+  </div>
+  <div id="sndSay" class="hidden">
+    <div class="run-row">
+      <input id="sayText" type="text" placeholder="Например: Привет, я компьютер!">
+      <button class="btn primary small" id="sayGo">🗣</button>
+    </div>
+    <div class="chips quick" id="sayQuick">
+      <button>Всем привет!</button><button>Ты проиграл</button><button>Внимание, внимание!</button><button>Я слежу за тобой</button><button>Иди спать</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-files">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h3>Файлы компьютера</h3>
+    <button class="ibtn" id="filesRefresh">↻</button>
+  </div>
+  <div id="filesPath" class="files-path"></div>
+  <div class="chips">
+    <button id="filesUp">⬆️ Наверх</button>
+    <label class="chip-up" id="filesUploadWrap">⬆️ Загрузить сюда файл<input type="file" id="filesUpload" multiple hidden></label>
+  </div>
+  <div id="filesUpStatus" class="files-up hidden"></div>
+  <div id="filesList" class="files-list"></div>
+</div>
+
+<div class="sheet" id="sheet-more">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3>Ещё</h3></div>
+  <div id="verCard" class="ver-card"></div>
+  <div class="section-t">Окна компьютера</div>
+  <div class="chips">
+    <button data-sheet="wins">🪟 Свернуть / закрыть окна</button>
+  </div>
+  <div class="section-t">Клавиши</div>
+  <div class="chips">
+    <button data-combo="ctrl+c">Копировать</button>
+    <button data-combo="ctrl+v">Вставить</button>
+    <button data-combo="ctrl+z">Отменить</button>
+    <button data-combo="ctrl+a">Выделить всё</button>
+    <button data-combo="esc">Esc</button>
+    <button data-combo="enter">Enter</button>
+    <button data-combo="win">Пуск</button>
+    <button data-combo="f11">F11 весь экран</button>
+    <button data-combo="f5">F5 обновить</button>
+    <button data-combo="alt+f4">Alt+F4 закрыть</button>
+    <button data-combo="ctrl+shift+esc">Диспетчер</button>
+    <button data-combo="win+shift+s">Скриншот</button>
+  </div>
+  <div class="section-t">Буфер обмена (телефон ⇄ компьютер)</div>
+  <textarea id="clipText" placeholder="Текст или ссылка…"></textarea>
+  <div class="chips">
+    <button id="clipToPc">⬆️ Отправить на компьютер</button>
+    <button id="clipFromPc">⬇️ Взять с компьютера</button>
+    <button id="clipOpen">🔗 Открыть на компьютере</button>
+    <button id="clipCopy">📋 Скопировать на телефон</button>
+  </div>
+  <div class="section-t">Картинка</div>
+  <div class="seg" id="quality">
+    <button data-v="eco">Эконом</button>
+    <button data-v="normal" class="on">Обычное</button>
+    <button data-v="high">Чёткое</button>
+    <button data-v="video">🎬 Видео</button>
+    <button data-v="fast">🎮 60 к/с</button>
+    <button data-v="fast120">⚡ 120 к/с</button>
+  </div>
+  <p class="muted small">120 к/с — для быстрых игр. Реальная плавность зависит от мощности компьютера и скорости сети.</p>
+  <div class="section-t">Скорость мыши</div>
+  <input id="sens" type="range" min="0.5" max="4" step="0.1" value="1.6">
+  <div class="section-t">Камера в игре</div>
+  <input id="gsens" type="range" min="0.5" max="8" step="0.1" value="2.5">
+  <div class="section-t">Размер курсора</div>
+  <input id="csize" type="range" min="20" max="56" step="2" value="32">
+  <div class="section-t">Компьютер</div>
+  <div class="chips">
+    <a id="moreDl" class="chip-link" href="#" download>💻 Скачать PC Remote</a>
+    <button data-dark="1">🌑 Тёмный экран</button>
+    <button data-power="screen_off">💤 Выключить монитор</button>
+    <button data-power="lock">🔒 Заблокировать</button>
+    <button data-power="sleep">💤 Сон</button>
+    <button data-power="restart">🔄 Перезагрузить</button>
+    <button data-power="shutdown" class="danger">⏻ Выключить</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="s/app.js?v=4.3.2"></script>
+</body>
+</html>
