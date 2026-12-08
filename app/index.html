@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.2">
+<link rel="stylesheet" href="s/style.css?v=4.3">
 </head>
 <body>
 
@@ -191,7 +191,6 @@
     </div>
     <div class="seg mini" id="viewMode">
       <button data-v="screen" class="on">🖥<span>Экран</span></button>
-      <button data-v="remote">📺<span>Пульт</span></button>
       <button data-v="game">🎮<span>Игра</span></button>
     </div>
     <button class="ibtn wide" id="btnInput">🖱️</button>
@@ -202,8 +201,7 @@
   <!-- низ -->
   <nav id="dock">
     <button data-sheet="kb"><span>⌨️</span>Клавиатура</button>
-    <button id="btnAltTab"><span>⧉</span>Alt‑Tab</button>
-    <button data-sheet="wins"><span>🪟</span>Окна</button>
+    <button id="btnAltTab"><span>⧉</span>Окна</button>
     <button data-sheet="apps"><span>🚀</span>Программы</button>
     <button data-sheet="vol"><span>🔊</span>Звуки</button>
     <button data-sheet="files"><span>📁</span>Файлы</button>
@@ -455,6 +453,10 @@
   <div class="grab"></div>
   <div class="sheet-head"><h3>Ещё</h3></div>
   <div id="verCard" class="ver-card"></div>
+  <div class="section-t">Окна компьютера</div>
+  <div class="chips">
+    <button data-sheet="wins">🪟 Свернуть / закрыть окна</button>
+  </div>
   <div class="section-t">Клавиши</div>
   <div class="chips">
     <button data-combo="ctrl+c">Копировать</button>
@@ -485,7 +487,9 @@
     <button data-v="high">Чёткое</button>
     <button data-v="video">🎬 Видео</button>
     <button data-v="fast">🎮 60 к/с</button>
+    <button data-v="fast120">⚡ 120 к/с</button>
   </div>
+  <p class="muted small">120 к/с — для быстрых игр. Реальная плавность зависит от мощности компьютера и скорости сети.</p>
   <div class="section-t">Скорость мыши</div>
   <input id="sens" type="range" min="0.5" max="4" step="0.1" value="1.6">
   <div class="section-t">Камера в игре</div>
@@ -505,6 +509,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.2"></script>
+<script src="s/app.js?v=4.3"></script>
 </body>
 </html>

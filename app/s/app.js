@@ -1,6 +1,6 @@
 /* PC Remote 2 — приложение для телефона */
 "use strict";
-const APP_VERSION = "4.2";
+const APP_VERSION = "4.3";
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
 const SETUP_URL = "https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe";
@@ -96,6 +96,7 @@ const QUALITY = {
   high: { maxw: 1920, quality: 72, fps: 20 },
   video: { maxw: 1280, quality: 66, fps: 30 },
   fast: { maxw: 960, quality: 52, fps: 60 },
+  fast120: { maxw: 880, quality: 46, fps: 120 },
 };
 const MODE_HINT = {
   once: "Доступ пропадёт, когда закроешь приложение.",
@@ -404,6 +405,7 @@ setInterval(() => {
 
 /* ═════════════ режимы ═════════════ */
 function applyView() {
+  if (settings.view === "remote") { settings.view = "screen"; saveSettings(); }  // режим «Пульт» убран
   const v = settings.view;
   $("#viewport").classList.toggle("hidden", v === "remote");
   $("#remote").classList.toggle("hidden", v !== "remote");
@@ -1120,7 +1122,8 @@ function playPcm(buf) {
   const src = actx.createBufferSource();
   src.buffer = ab; src.connect(actx.destination);
   const now = actx.currentTime;
-  if (aNext < now + 0.02 || aNext > now + 0.45) aNext = now + 0.09;  // маленький запас, без накопления задержки
+  // буфер запаса ~0.18 с: сглаживает рывки через интернет; сбрасываем только если совсем отстали/убежали
+  if (aNext < now + 0.02 || aNext > now + 0.9) aNext = now + (/trycloudflare/.test(cur && cur.base || "") ? 0.22 : 0.12);
   src.start(aNext); aNext += ab.duration;
 }
 function setAudio(on) {
