@@ -109,9 +109,22 @@ h2 { margin: 0 0 8px; font-size: 21px; }
 #dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: space-around;
   padding: 8px calc(var(--sr) + 6px) calc(var(--sb) + 6px) calc(var(--sl) + 6px);
   background: #10131bdd; border-top: 1px solid #ffffff10; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-#dock button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--muted); padding: 4px 2px; min-width: 52px; border-radius: 12px; }
-#dock button span { font-size: 22px; line-height: 1.1; }
+#dock button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9.5px; color: var(--muted); padding: 4px 1px; min-width: 44px; border-radius: 12px; }
+#dock button span { font-size: 20px; line-height: 1.1; }
 #dock button:active { background: #ffffff12; color: var(--text); }
+
+/* ── 📁 файлы ── */
+.files-path { font-size: 12px; color: var(--muted); margin: 2px 0 8px; word-break: break-all; min-height: 16px; }
+.chip-up { display: inline-flex; align-items: center; cursor: pointer; }
+.files-up { font-size: 13px; color: var(--muted); margin: 4px 0; }
+.files-list { display: flex; flex-direction: column; gap: 2px; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.frow { display: flex; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 12px; background: #141824; text-align: left; width: 100%; }
+.frow:active { background: #1c2234; }
+.frow .fic { font-size: 20px; flex: none; width: 24px; text-align: center; }
+.frow .fn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
+.frow .fsz { font-size: 11px; color: var(--muted); flex: none; }
+.frow .fdl { font-size: 18px; flex: none; padding: 0 4px; }
+.files-empty { color: var(--muted); text-align: center; padding: 24px; font-size: 14px; }
 #btnAltTab.pulse span { animation: pulse .35s; }
 
 /* ── 📺 пульт ── */

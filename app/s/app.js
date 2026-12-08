@@ -1,6 +1,6 @@
 /* PC Remote 2 — приложение для телефона */
 "use strict";
-const APP_VERSION = "4.1";
+const APP_VERSION = "4.2";
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
 const SETUP_URL = "https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe";
@@ -1185,7 +1185,65 @@ function openSheet(name) {
   $("#sheet-" + name).classList.add("open");
   if (name === "wins") send({ t: "windows" });
   if (name === "vol") send({ t: "volume_get" });
+  if (name === "files") filesOpen();
 }
+
+/* ═════════════ файлы компьютера ═════════════ */
+let filesCur = null;  // текущая папка (null = список дисков)
+const fmtSize = (n) => n < 1024 ? n + " Б" : n < 1048576 ? (n / 1024).toFixed(0) + " КБ" : n < 1073741824 ? (n / 1048576).toFixed(1) + " МБ" : (n / 1073741824).toFixed(2) + " ГБ";
+const ficon = (e) => e.dir ? "📁" : /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(e.name) ? "🖼️" : /\.(mp4|mov|mkv|avi|webm)$/i.test(e.name) ? "🎬" : /\.(mp3|wav|m4a|aac|flac|ogg)$/i.test(e.name) ? "🎵" : /\.(zip|rar|7z|tar|gz)$/i.test(e.name) ? "🗜️" : /\.(pdf)$/i.test(e.name) ? "📕" : /\.(docx?|txt|rtf|odt)$/i.test(e.name) ? "📄" : /\.(exe|msi|bat)$/i.test(e.name) ? "⚙️" : "📄";
+async function filesLoad(path) {
+  if (!cur) return;
+  $("#filesList").innerHTML = `<div class="files-empty">Загружаю…</div>`;
+  try {
+    const r = await fetch(`${cur.base}/api/fs/list?t=${encodeURIComponent(cur.token)}&path=${encodeURIComponent(path || "")}`, { cache: "no-store" });
+    const j = await r.json();
+    if (j.error) { $("#filesList").innerHTML = `<div class="files-empty">${esc(j.error)}</div>`; return; }
+    filesCur = j.roots ? null : { path: j.path, parent: j.parent };
+    $("#filesPath").textContent = j.roots ? "Выбери диск или папку" : j.path;
+    $("#filesUp").style.display = j.roots ? "none" : "";
+    $("#filesUploadWrap").style.display = j.roots ? "none" : "";
+    const es = j.entries || [];
+    if (!es.length) { $("#filesList").innerHTML = `<div class="files-empty">Папка пустая</div>`; return; }
+    $("#filesList").innerHTML = es.map((e) => `<div class="frow" data-dir="${e.dir ? 1 : 0}" data-path="${esc(e.path)}" data-name="${esc(e.name)}">
+      <span class="fic">${ficon(e)}</span><span class="fn">${esc(e.name)}</span>
+      ${e.dir ? '<span class="fsz">›</span>' : `<span class="fsz">${fmtSize(e.size)}</span><span class="fdl">⬇️</span>`}</div>`).join("");
+  } catch { $("#filesList").innerHTML = `<div class="files-empty">Нет связи с компьютером</div>`; }
+}
+function filesOpen() { filesLoad(filesCur ? filesCur.path : ""); }
+$("#filesList").addEventListener("click", (e) => {
+  const row = e.target.closest(".frow"); if (!row) return;
+  if (row.dataset.dir === "1") filesLoad(row.dataset.path);
+  else fileDownload(row.dataset.path, row.dataset.name);
+});
+$("#filesUp").onclick = () => filesLoad(filesCur && filesCur.parent ? filesCur.parent : "");
+$("#filesRefresh").onclick = () => filesOpen();
+function fileDownload(path, name) {
+  if (!cur) return;
+  const a = document.createElement("a");
+  a.href = `${cur.base}/api/fs/get?t=${encodeURIComponent(cur.token)}&path=${encodeURIComponent(path)}`;
+  a.download = name; a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("⬇️ Скачиваю «" + name + "»");
+}
+$("#filesUpload").addEventListener("change", async (e) => {
+  const list = [...e.target.files]; e.target.value = "";
+  if (!list.length || !filesCur) return;
+  const st = $("#filesUpStatus"); st.classList.remove("hidden");
+  let done = 0;
+  for (const f of list) {
+    st.textContent = `Отправляю «${f.name}»… (${done + 1}/${list.length})`;
+    try {
+      const r = await fetch(`${cur.base}/api/fs/put?t=${encodeURIComponent(cur.token)}&dir=${encodeURIComponent(filesCur.path)}&name=${encodeURIComponent(f.name)}`, { method: "POST", body: f });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "ошибка");
+      done++;
+    } catch (err) { st.textContent = "Не удалось отправить «" + f.name + "»: " + err.message; await new Promise((r) => setTimeout(r, 1800)); }
+  }
+  st.textContent = `✅ Отправлено на компьютер: ${done} из ${list.length}`;
+  filesOpen();
+  setTimeout(() => st.classList.add("hidden"), 3500);
+});
 function closeSheets(keepBg) {
   $$(".sheet").forEach((s) => s.classList.remove("open"));
   if (!keepBg) $("#sheetBg").classList.add("hidden");

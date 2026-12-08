@@ -1,6 +1,6 @@
 /* PC Remote: приложение открывается даже без связи — берём свежую версию из сети, а если сети нет, из кэша */
 const CACHE = "pcr-shell";
-const SHELL = ["./", "s/app.js?v=4.1", "s/style.css?v=4.1", "s/manifest.json", "s/icons/icon-180.png", "s/icons/icon-192.png"];
+const SHELL = ["./", "s/app.js?v=4.2", "s/style.css?v=4.2", "s/manifest.json", "s/icons/icon-180.png", "s/icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

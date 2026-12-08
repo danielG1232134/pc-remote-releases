@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.1">
+<link rel="stylesheet" href="s/style.css?v=4.2">
 </head>
 <body>
 
@@ -206,6 +206,7 @@
     <button data-sheet="wins"><span>🪟</span>Окна</button>
     <button data-sheet="apps"><span>🚀</span>Программы</button>
     <button data-sheet="vol"><span>🔊</span>Звуки</button>
+    <button data-sheet="files"><span>📁</span>Файлы</button>
     <button data-sheet="more"><span>⋯</span>Ещё</button>
   </nav>
 
@@ -435,6 +436,21 @@
   </div>
 </div>
 
+<div class="sheet" id="sheet-files">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h3>Файлы компьютера</h3>
+    <button class="ibtn" id="filesRefresh">↻</button>
+  </div>
+  <div id="filesPath" class="files-path"></div>
+  <div class="chips">
+    <button id="filesUp">⬆️ Наверх</button>
+    <label class="chip-up" id="filesUploadWrap">⬆️ Загрузить сюда файл<input type="file" id="filesUpload" multiple hidden></label>
+  </div>
+  <div id="filesUpStatus" class="files-up hidden"></div>
+  <div id="filesList" class="files-list"></div>
+</div>
+
 <div class="sheet" id="sheet-more">
   <div class="grab"></div>
   <div class="sheet-head"><h3>Ещё</h3></div>
@@ -489,6 +505,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.1"></script>
+<script src="s/app.js?v=4.2"></script>
 </body>
 </html>
