@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.3.3">
+<link rel="stylesheet" href="s/style.css?v=4.3.2">
 </head>
 <body>
 
@@ -28,20 +28,20 @@
   </header>
   <div id="favs"></div>
   <div id="empty" class="empty-state hidden">
-    <div class="big-emoji">📡</div>
+    <div class="big-emoji" data-ic="signal"></div>
     <h2>Пока пусто</h2>
     <p class="muted">Введи код с компьютера, и он появится здесь.</p>
   </div>
-  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/">🌍 Открой новую версию — работает везде</a>
-  <button id="btnPair" class="btn primary wide">＋ Подключиться по коду</button>
-  <a id="dlBtn" class="btn wide-soft" href="download" download>💻 Скачать для компьютера</a>
+  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/"><i data-ic="globe" class="bi"></i>Открой новую версию — работает везде</a>
+  <button id="btnPair" class="btn primary wide"><i data-ic="plus" class="bi"></i>Подключиться по коду</button>
+  <a id="dlBtn" class="btn wide-soft" href="download" download><i data-ic="laptop" class="bi"></i>Скачать для компьютера</a>
   <p id="installHint" class="hint hidden">Добавь на экран «Домой»: <b>Поделиться</b> → <b>«На экран „Домой“»</b>.</p>
 </section>
 
 <!-- ═══════════ как установить на iPhone ═══════════ -->
 <div id="guide" class="hidden">
   <div class="guide-card">
-    <div class="logo big">🖥️</div>
+    <div class="logo big" data-ic="monitor"></div>
     <h2>Добавь на экран «Домой»</h2>
     <p class="muted">Займёт пару секунд, и PC Remote откроется как обычное приложение.</p>
     <ol class="steps">
@@ -65,7 +65,7 @@
       <button data-v="once">Один раз</button>
       <button data-v="1h">1 час</button>
       <button data-v="24h">24 часа</button>
-      <button data-v="forever" class="on">Навсегда ⭐</button>
+      <button data-v="forever" class="on">Навсегда <i data-ic="star" class="bi"></i></button>
     </div>
     <p class="muted small" id="pModeHint"></p>
     <label>Имя этого устройства</label>
@@ -189,22 +189,22 @@
       <div id="tStatus" class="muted small">подключение…</div>
     </div>
     <div class="seg mini" id="viewMode">
-      <button data-v="screen" class="on">🖥<span>Экран</span></button>
-      <button data-v="game">🎮<span>Игра</span></button>
+      <button data-v="screen" class="on"><i data-ic="monitor" class="ti"></i><span>Экран</span></button>
+      <button data-v="game"><i data-ic="game" class="ti"></i><span>Игра</span></button>
     </div>
-    <button class="ibtn wide" id="btnInput">🖱️</button>
-    <button class="ibtn" id="btnHideUi" title="Скрыть панели">⤢</button>
+    <button class="ibtn wide" id="btnInput"></button>
+    <button class="ibtn" id="btnHideUi" data-ic="expand" title="Скрыть панели"></button>
     <button class="ibtn hidden" id="btnMonitor">①</button>
   </div>
 
   <!-- низ -->
   <nav id="dock">
-    <button data-sheet="kb"><span>⌨️</span>Клавиатура</button>
-    <button id="btnAltTab"><span>⧉</span>Окна</button>
-    <button data-sheet="apps"><span>🚀</span>Программы</button>
-    <button data-sheet="vol"><span>🔊</span>Звуки</button>
-    <button data-sheet="files"><span>📁</span>Файлы</button>
-    <button data-sheet="more"><span>⋯</span>Ещё</button>
+    <button data-sheet="kb"><span data-ic="keyboard"></span>Клавиатура</button>
+    <button id="btnAltTab"><span data-ic="windows"></span>Окна</button>
+    <button data-sheet="apps"><span data-ic="apps"></span>Программы</button>
+    <button data-sheet="vol"><span data-ic="sound"></span>Звуки</button>
+    <button data-sheet="files"><span data-ic="folder"></span>Файлы</button>
+    <button data-sheet="more"><span data-ic="more"></span>Ещё</button>
   </nav>
 
   <!-- Alt-Tab: окно выбора висит, пока не выберешь -->
@@ -508,6 +508,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.3.3"></script>
+<script src="s/app.js?v=4.3.2"></script>
 </body>
 </html>

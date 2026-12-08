@@ -34,6 +34,31 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+/* ═════════════ иконки (единый векторный набор вместо эмодзи) ═════════════ */
+const ICONS = {
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2.2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  windows: '<rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8.5 20.5H19a1.5 1.5 0 0 0 1.5-1.5V8.5"/>',
+  apps: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+  sound: '<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M19 7a7 7 0 0 1 0 10"/>',
+  folder: '<path d="M3 7.5a2 2 0 0 1 2-2h3.8l2 2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5z"/>',
+  more: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
+  monitor: '<rect x="2.5" y="4" width="19" height="12.5" rx="2.4"/><path d="M8 20.5h8M12 16.5v4"/>',
+  game: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><path d="M15.5 11h.01M18 13.5h.01"/>',
+  mouse: '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/>',
+  expand: '<path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3M8 20.5H5A1.5 1.5 0 0 1 3.5 19v-3M16 20.5h3a1.5 1.5 0 0 0 1.5-1.5v-3"/>',
+  home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.4 2.6 14.6 0 17c-2.6-2.4-2.6-14.6 0-17z"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.9z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  laptop: '<rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 20h20"/>',
+  download: '<path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 19.5h14"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  signal: '<path d="M4.5 11a10.5 10.5 0 0 1 15 0M7.5 14a6.3 6.3 0 0 1 9 0"/><path d="M12 17.5h.01"/>',
+};
+function icon(name, cls) { return `<svg class="ic-svg${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`; }
+function hydrateIcons(root) { (root || document).querySelectorAll("[data-ic]").forEach((el) => { el.innerHTML = icon(el.dataset.ic); }); }
+hydrateIcons();
+
 /* ═════════════ настройки и избранное ═════════════ */
 const store = {
   get(k, d) { try { const v = localStorage.getItem("pcr_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -125,12 +150,15 @@ function renderFavs() {
   $("#empty").classList.toggle("hidden", favs.length > 0);
   $("#favs").innerHTML = favs.map((f) => {
     const badge = f.mode === "forever"
-      ? `<span class="badge">⭐ навсегда</span>`
+      ? `<span class="badge">${icon("star", "bi")}навсегда</span>`
       : `<span class="badge tmp">до ${new Date(f.expires * 1000).toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" })}</span>`;
+    const meta = /trycloudflare/.test(f.host) ? `${icon("globe", "mi")} через интернет`
+      : f.tunnel || f.relay ? `${icon("home", "mi")} дома · ${icon("globe", "mi")} через интернет`
+      : `${icon("home", "mi")} дома`;
     return `<div class="fav" data-id="${f.id}">
-      <div class="pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.4"/><path d="M8 20.5h8M12 16.5v4"/></svg><i id="st-${f.id}"></i></div>
-      <div class="info"><div class="name"><span>${esc(f.name)}</span>${badge}</div><div class="meta" id="mt-${f.id}">${/trycloudflare/.test(f.host) ? "🌍 через интернет" : f.tunnel || f.relay ? "🏠 дома · 🌍 через интернет" : "🏠 дома"}</div></div>
-      <button class="more" data-more="${f.id}">⋯</button></div>`;
+      <div class="pc">${icon("monitor")}<i id="st-${f.id}"></i></div>
+      <div class="info"><div class="name"><span>${esc(f.name)}</span>${badge}</div><div class="meta" id="mt-${f.id}">${meta}</div></div>
+      <button class="more" data-more="${f.id}">${icon("more")}</button></div>`;
   }).join("");
   favs.forEach(checkOnline);
   const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
@@ -413,7 +441,7 @@ function applyView() {
   $("#control").classList.toggle("gaming", v === "game");
   $("#btnInput").classList.toggle("hidden", v !== "screen");
   $$("#viewMode button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  $("#btnInput").textContent = { trackpad: "🖱️ Трекпад", touch: "🎯 Точный", joy: "🕹 Джойстик" }[settings.input] || "🖱️ Трекпад";
+  $("#btnInput").innerHTML = icon("mouse", "bi") + ({ trackpad: "Трекпад", touch: "Точный", joy: "Джойстик" }[settings.input] || "Трекпад");
   $("#mjoy").classList.toggle("hidden", !(v === "screen" && settings.input === "joy"));
   $("#control").classList.toggle("noui", !!settings.noui && v !== "game");
   $$("#quality button").forEach((b) => b.classList.toggle("on", b.dataset.v === settings.quality));
