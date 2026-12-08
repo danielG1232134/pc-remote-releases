@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.3.5">
+<link rel="stylesheet" href="s/style.css?v=4.4">
 </head>
 <body>
 
@@ -237,6 +237,7 @@
       <button data-k="right">→</button>
       <button data-k="delete">Del</button>
       <button data-kx="fn">Fn</button>
+      <button data-kx="full" class="acc">⌨ Вся</button>
       <button data-kx="text">📝</button>
       <button data-kx="hide">✕</button>
     </div>
@@ -251,6 +252,16 @@
     </div>
   </div>
   <textarea id="kbInput" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+  <!-- полная экранная клавиатура компьютера -->
+  <div id="fullkb" class="hidden">
+    <div class="fk-head">
+      <span class="fk-title">Клавиатура компьютера</span>
+      <span class="fk-hint" id="fkHint"></span>
+      <button class="fk-x" data-fkx="hide">✕</button>
+    </div>
+    <div id="fkRows" class="fk-rows"></div>
+  </div>
 
   <div id="connOverlay" class="hidden">
     <div class="spinner"></div>
@@ -508,6 +519,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.3.5"></script>
+<script src="s/app.js?v=4.4"></script>
 </body>
 </html>

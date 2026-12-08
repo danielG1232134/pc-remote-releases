@@ -232,6 +232,25 @@ h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.01em; }
 .kbrow.scroll::-webkit-scrollbar { display: none; }
 .kbrow.scroll button { flex: none; min-width: 52px; padding: 0 8px; }
 
+/* полная экранная клавиатура */
+#fullkb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 32; background: #11141df2;
+  border-top: 1px solid var(--line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  padding: 7px calc(var(--sr) + 6px) calc(var(--sb) + 8px) calc(var(--sl) + 6px); display: flex; flex-direction: column; gap: 6px; }
+.fk-head { display: flex; align-items: center; gap: 8px; padding: 0 4px 2px; }
+.fk-title { font-size: 13px; font-weight: 650; }
+.fk-hint { flex: 1; font-size: 11px; color: var(--muted); }
+.fk-x { width: 30px; height: 30px; border-radius: 9px; background: #2a3245; color: var(--muted); font-size: 15px; }
+.fk-rows { display: flex; flex-direction: column; gap: 6px; }
+.fk-row { display: flex; gap: 5px; justify-content: center; }
+.fk-key { flex: 1; height: 46px; border-radius: 10px; background: #2b3144; color: var(--text); font-size: 17px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; min-width: 0; box-shadow: 0 1px 0 #00000070; transition: background .06s; }
+.fk-key:active { background: #46517c; }
+.fk-sp, .fk-space, .fk-layer, .fk-nav .fk-key { background: #232936; font-size: 14px; color: #c7cfe6; font-weight: 600; }
+.fk-space { font-size: 13px; color: var(--muted); letter-spacing: .05em; }
+.fk-mod { background: #343c54; font-size: 14px; }
+.fk-mod.on { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; }
+.fk-nav .fk-key { height: 40px; font-size: 15px; }
+
 #connOverlay { position: absolute; inset: 0; z-index: 20; background: #0b0d12e8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 30px; }
 .spinner { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #ffffff20; border-top-color: var(--acc); animation: spin .8s linear infinite; }
 

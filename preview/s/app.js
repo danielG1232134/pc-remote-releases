@@ -1,6 +1,6 @@
 /* PC Remote 2 — приложение для телефона */
 "use strict";
-const APP_VERSION = "4.3";
+const APP_VERSION = "4.4";
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
 const SETUP_URL = "https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe";
@@ -934,10 +934,10 @@ function gPress(btn, down) {
         if (d > JOY_R) { dx *= JOY_R / d; dy *= JOY_R / d; }
         $("#joyKnob").style.transform = `translate(${dx}px, ${dy}px)`;
         const want = new Set();
-        if (d > 16) {
+        if (d > 11) {
           const nx = dx / Math.min(d, JOY_R), ny = dy / Math.min(d, JOY_R);
-          if (ny < -0.4) want.add("w"); if (ny > 0.4) want.add("s");
-          if (nx < -0.4) want.add("a"); if (nx > 0.4) want.add("d");
+          if (ny < -0.34) want.add("w"); if (ny > 0.34) want.add("s");
+          if (nx < -0.34) want.add("a"); if (nx > 0.34) want.add("d");
         }
         setJoyKeys(want);
       } else if (G.look && t.identifier === G.look.id) {
@@ -1158,7 +1158,21 @@ $("#sayGo").onclick = () => {
 $("#sayText").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#sayGo").click(); });
 
 /* ═════════════ звук компьютера на телефоне ═════════════ */
-let actx = null, aNext = 0, audioOn = false;
+/* играем через <audio> + MediaStream — так iOS НЕ глушит звук переключателем «без звука» (как у видео) */
+let actx = null, aNext = 0, audioOn = false, aSink = null, aEl = null, aGain = null;
+function initAudio() {
+  if (actx) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  aGain = actx.createGain(); aGain.gain.value = 1;
+  try {
+    aSink = actx.createMediaStreamDestination();
+    aGain.connect(aSink);
+    aEl = document.createElement("audio");
+    aEl.playsInline = true; aEl.autoplay = true; aEl.setAttribute("playsinline", "");
+    aEl.srcObject = aSink.stream;
+    document.body.appendChild(aEl);
+  } catch (e) { aSink = null; aGain.connect(actx.destination); }  // запасной путь, если MediaStream недоступен
+}
 function playPcm(buf) {
   if (!actx || !audioOn) return;
   const dv = new DataView(buf), rate = dv.getUint32(1, true), ch = dv.getUint8(5) || 2;
@@ -1168,22 +1182,25 @@ function playPcm(buf) {
   const ab = actx.createBuffer(ch, n, rate);
   for (let c = 0; c < ch; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) d[i] = pcm[i * ch + c] / 32768; }
   const src = actx.createBufferSource();
-  src.buffer = ab; src.connect(actx.destination);
+  src.buffer = ab; src.connect(aGain);
   const now = actx.currentTime;
-  // буфер запаса ~0.18 с: сглаживает рывки через интернет; сбрасываем только если совсем отстали/убежали
+  // запас ~0.18 с сглаживает рывки через интернет; сбрасываем, только если совсем отстали/убежали
   if (aNext < now + 0.02 || aNext > now + 0.9) aNext = now + (/trycloudflare/.test(cur && cur.base || "") ? 0.22 : 0.12);
   src.start(aNext); aNext += ab.duration;
 }
-function setAudio(on) {
+async function setAudio(on) {
   audioOn = on;
   if (on) {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    actx.resume();
+    initAudio();
+    try { await actx.resume(); } catch {}
+    if (aEl) aEl.play().catch(() => {});
+    // «разблокировка» коротким тихим звуком — iOS любит это при первом включении
+    try { const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(aGain); s.start(); } catch {}
     aNext = 0;
   }
   send({ t: "audio", on, mute_pc: on && $("#muteSpk").classList.contains("on") });
   renderAudio();
-  if (on) toast("🔊 Звук компьютера теперь на телефоне. Если не слышно — выключи беззвучный режим на iPhone", 3500);
+  if (on) setTimeout(() => { if (audioOn && actx && actx.state !== "running") toast("Нажми «Звук» ещё раз — iPhone заблокировал воспроизведение", 4000); }, 900);
 }
 function renderAudio() {
   $("#audioBtn").classList.toggle("on", audioOn);
@@ -1555,8 +1572,82 @@ function kbButton(b) {
   const x = b.dataset.kx;
   if (x === "hide") hideKeyboard();
   else if (x === "fn") { $("#kbNav").classList.toggle("hidden"); $("#kbFn").classList.toggle("hidden"); }
+  else if (x === "full") showFullKb();
   else if (x === "text") { hideKeyboard(); openSheet("text"); setTimeout(() => $("#txtArea").focus(), 350); }
 }
+/* ───── полная экранная клавиатура ───── */
+const FK = {
+  abc: [
+    ["1","2","3","4","5","6","7","8","9","0"],
+    ["q","w","e","r","t","y","u","i","o","p"],
+    ["a","s","d","f","g","h","j","k","l"],
+    [{m:"shift"},"z","x","c","v","b","n","m",{k:"backspace",l:"⌫",w:1.5}],
+  ],
+  sym: [
+    ["!","@","#","$","%","^","&","*","(",")"],
+    ["-","_","=","+","[","]","{","}",";",":"],
+    ["/","\\","|","'","\"","`","~","?"],
+    [{m:"shift"},"<",">",",",".","№","€",{k:"backspace",l:"⌫",w:1.5}],
+  ],
+};
+let fkLayer = "abc", fkCaps = false, fkOpen = false;
+function fkRender() {
+  const rows = FK[fkLayer];
+  let h = rows.map((row) => `<div class="fk-row">` + row.map((key) => {
+    if (typeof key === "string") {
+      const show = fkLayer === "abc" && /[a-z]/.test(key) ? (fkCaps ? key.toUpperCase() : key) : key;
+      return `<button class="fk-key" data-fkc="${esc(key)}">${esc(show)}</button>`;
+    }
+    if (key.m) return `<button class="fk-key fk-mod" data-mod="${key.m}">⇧</button>`;
+    return `<button class="fk-key fk-sp" data-k="${key.k}" style="flex:${key.w||1}">${esc(key.l)}</button>`;
+  }).join("") + `</div>`).join("");
+  // нижний ряд: модификаторы, пробел, навигация, enter
+  h += `<div class="fk-row">
+    <button class="fk-key fk-mod" data-mod="ctrl">Ctrl</button>
+    <button class="fk-key fk-mod" data-mod="alt">Alt</button>
+    <button class="fk-key fk-mod" data-mod="win">Win</button>
+    <button class="fk-key fk-layer" data-fkx="layer">${fkLayer === "abc" ? "?#@" : "АБВ"}</button>
+    <button class="fk-key fk-space" data-k="space" style="flex:4">пробел</button>
+    <button class="fk-key fk-sp" data-k="enter" style="flex:1.6">⏎</button>
+  </div>
+  <div class="fk-row fk-nav">
+    <button class="fk-key fk-sp" data-k="esc">Esc</button>
+    <button class="fk-key fk-sp" data-k="tab">Tab</button>
+    <button class="fk-key fk-sp" data-k="left">←</button>
+    <button class="fk-key fk-sp" data-k="up">↑</button>
+    <button class="fk-key fk-sp" data-k="down">↓</button>
+    <button class="fk-key fk-sp" data-k="right">→</button>
+    <button class="fk-key fk-sp" data-k="delete">Del</button>
+  </div>`;
+  $("#fkRows").innerHTML = h;
+  $$("#fkRows [data-mod]").forEach((b) => b.classList.toggle("on", mods.has(b.dataset.mod) || (b.dataset.mod === "shift" && fkCaps)));
+}
+function showFullKb() {
+  closeSheets(); hideKeyboard(); $("#kbbar").classList.add("hidden");
+  fkOpen = true; $("#fullkb").classList.remove("hidden"); fkRender();
+}
+function hideFullKb() { fkOpen = false; $("#fullkb").classList.add("hidden"); mods.clear(); fkCaps = false; }
+function fkKey(b) {
+  if (b.dataset.mod) {
+    const m = b.dataset.mod;
+    if (m === "shift") fkCaps = !fkCaps;
+    else { mods.has(m) ? mods.delete(m) : mods.add(m); }
+    fkRender(); return;
+  }
+  if (b.dataset.fkx === "hide") return hideFullKb();
+  if (b.dataset.fkx === "layer") { fkLayer = fkLayer === "abc" ? "sym" : "abc"; fkRender(); return; }
+  if (b.dataset.k) { sendKey(b.dataset.k); flash(b); return; }
+  const c = b.dataset.fkc;
+  if (c == null) return;
+  flash(b);
+  if (mods.size) { sendKey(c.toLowerCase()); }          // Ctrl/Alt/Win + клавиша = комбинация
+  else { const ch = fkCaps ? c.toUpperCase() : c; typeText(ch); if (fkCaps && /[a-zа-я]/i.test(c)) { fkCaps = false; fkRender(); } }
+}
+$("#fkRows").addEventListener("touchend", (e) => { const b = e.target.closest(".fk-key"); if (!b) return; e.preventDefault(); fkKey(b); }, { passive: false });
+$("#fkRows").addEventListener("click", (e) => { if ("ontouchstart" in window) return; const b = e.target.closest(".fk-key"); if (b) fkKey(b); });
+$("#fullkb").addEventListener("touchstart", (e) => { if (e.target.closest(".fk-key")) e.preventDefault(); }, { passive: false });
+document.addEventListener("click", (e) => { const x = e.target.closest("[data-fkx=hide]"); if (x && !("ontouchstart" in window)) hideFullKb(); });
+
 let kbTouchMoved = false;
 $("#kbbar").addEventListener("touchstart", (e) => { kbTouchMoved = false; if (!e.target.closest(".scroll")) e.preventDefault(); }, { passive: false });
 $("#kbbar").addEventListener("touchmove", () => { kbTouchMoved = true; }, { passive: true });

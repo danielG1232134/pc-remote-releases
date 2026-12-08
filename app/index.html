@@ -13,14 +13,14 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.3">
+<link rel="stylesheet" href="s/style.css?v=4.4">
 </head>
 <body>
 
 <!-- ═══════════ Мои компьютеры ═══════════ -->
 <section id="home" class="screen active">
   <header class="home-head">
-    <div class="logo">🖥️</div>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.4"/><path d="M8 20.5h8M12 16.5v4"/></svg></div>
     <div>
       <h1>PC Remote</h1>
       <p class="muted">Мои компьютеры</p>
@@ -28,23 +28,22 @@
   </header>
   <div id="favs"></div>
   <div id="empty" class="empty-state hidden">
-    <div class="big-emoji">📡</div>
+    <div class="big-emoji" data-ic="signal"></div>
     <h2>Пока пусто</h2>
-    <p class="muted">Введи код с экрана компьютера и выбери «Навсегда ⭐» — компьютер появится здесь.</p>
+    <p class="muted">Введи код с компьютера, и он появится здесь.</p>
   </div>
-  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/">🌍 Это приложение работает только дома. Нажми, чтобы открыть новое — оно работает везде</a>
-  <button id="btnPair" class="btn primary wide">＋ Подключиться по коду</button>
-  <a id="dlBtn" class="btn wide-soft" href="download" download>💻 Скачать PC Remote для компьютера</a>
-  <p class="hint">Установи PC Remote на любой компьютер — и подключайся к нему по коду с телефона или из браузера на другом компьютере.</p>
-  <p id="installHint" class="hint hidden">Совет: в Safari нажми <b>Поделиться</b> → <b>«На экран „Домой“»</b> и открывай PC Remote с иконки.</p>
+  <a id="goUniversal" class="btn wide-soft hidden" style="border-color:#6c7cff;color:#c9d0ff" href="https://danielg1232134.github.io/pc-remote-releases/app/"><i data-ic="globe" class="bi"></i>Открой новую версию — работает везде</a>
+  <button id="btnPair" class="btn primary wide"><i data-ic="plus" class="bi"></i>Подключиться по коду</button>
+  <a id="dlBtn" class="btn wide-soft" href="download" download><i data-ic="laptop" class="bi"></i>Скачать для компьютера</a>
+  <p id="installHint" class="hint hidden">Добавь на экран «Домой»: <b>Поделиться</b> → <b>«На экран „Домой“»</b>.</p>
 </section>
 
 <!-- ═══════════ как установить на iPhone ═══════════ -->
 <div id="guide" class="hidden">
   <div class="guide-card">
-    <div class="logo big">🖥️</div>
-    <h2>Установи PC Remote</h2>
-    <p class="muted">Это займёт 10 секунд — и приложение будет на экране, как обычное.</p>
+    <div class="logo big" data-ic="monitor"></div>
+    <h2>Добавь на экран «Домой»</h2>
+    <p class="muted">Займёт пару секунд, и PC Remote откроется как обычное приложение.</p>
     <ol class="steps">
       <li><span class="n">1</span><span>Нажми <b>Поделиться</b> <span class="ios-ico">⬆︎</span> внизу Safari<br><span class="muted small">(или «⋯» → «Поделиться»)</span></span></li>
       <li><span class="n">2</span><span>Выбери <b>«На экран „Домой“»</b> → <b>«Добавить»</b></span></li>
@@ -59,14 +58,14 @@
 <div id="pairSheet" class="modal hidden">
   <div class="modal-card">
     <h2>Подключиться</h2>
-    <p class="muted small" style="margin:0 0 4px">Введи код с экрана компьютера — он находится сам, дома и через интернет.</p>
+    <p class="muted small" style="margin:0 0 4px">Введи код с экрана компьютера.</p>
     <input id="pCode" class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="000 000" autocomplete="one-time-code">
     <label>На сколько</label>
     <div class="seg" id="pMode">
       <button data-v="once">Один раз</button>
       <button data-v="1h">1 час</button>
       <button data-v="24h">24 часа</button>
-      <button data-v="forever" class="on">Навсегда ⭐</button>
+      <button data-v="forever" class="on">Навсегда <i data-ic="star" class="bi"></i></button>
     </div>
     <p class="muted small" id="pModeHint"></p>
     <label>Имя этого устройства</label>
@@ -190,22 +189,22 @@
       <div id="tStatus" class="muted small">подключение…</div>
     </div>
     <div class="seg mini" id="viewMode">
-      <button data-v="screen" class="on">🖥<span>Экран</span></button>
-      <button data-v="game">🎮<span>Игра</span></button>
+      <button data-v="screen" class="on"><i data-ic="monitor" class="ti"></i><span>Экран</span></button>
+      <button data-v="game"><i data-ic="game" class="ti"></i><span>Игра</span></button>
     </div>
-    <button class="ibtn wide" id="btnInput">🖱️</button>
-    <button class="ibtn" id="btnHideUi" title="Скрыть панели">⤢</button>
+    <button class="ibtn wide" id="btnInput"></button>
+    <button class="ibtn" id="btnHideUi" data-ic="expand" title="Скрыть панели"></button>
     <button class="ibtn hidden" id="btnMonitor">①</button>
   </div>
 
   <!-- низ -->
   <nav id="dock">
-    <button data-sheet="kb"><span>⌨️</span>Клавиатура</button>
-    <button id="btnAltTab"><span>⧉</span>Окна</button>
-    <button data-sheet="apps"><span>🚀</span>Программы</button>
-    <button data-sheet="vol"><span>🔊</span>Звуки</button>
-    <button data-sheet="files"><span>📁</span>Файлы</button>
-    <button data-sheet="more"><span>⋯</span>Ещё</button>
+    <button data-sheet="kb"><span data-ic="keyboard"></span>Клавиатура</button>
+    <button id="btnAltTab"><span data-ic="windows"></span>Окна</button>
+    <button data-sheet="apps"><span data-ic="apps"></span>Программы</button>
+    <button data-sheet="vol"><span data-ic="sound"></span>Звуки</button>
+    <button data-sheet="files"><span data-ic="folder"></span>Файлы</button>
+    <button data-sheet="more"><span data-ic="more"></span>Ещё</button>
   </nav>
 
   <!-- Alt-Tab: окно выбора висит, пока не выберешь -->
@@ -238,6 +237,7 @@
       <button data-k="right">→</button>
       <button data-k="delete">Del</button>
       <button data-kx="fn">Fn</button>
+      <button data-kx="full" class="acc">⌨ Вся</button>
       <button data-kx="text">📝</button>
       <button data-kx="hide">✕</button>
     </div>
@@ -252,6 +252,16 @@
     </div>
   </div>
   <textarea id="kbInput" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+  <!-- полная экранная клавиатура компьютера -->
+  <div id="fullkb" class="hidden">
+    <div class="fk-head">
+      <span class="fk-title">Клавиатура компьютера</span>
+      <span class="fk-hint" id="fkHint"></span>
+      <button class="fk-x" data-fkx="hide">✕</button>
+    </div>
+    <div id="fkRows" class="fk-rows"></div>
+  </div>
 
   <div id="connOverlay" class="hidden">
     <div class="spinner"></div>
@@ -295,10 +305,10 @@
   <div class="sheet-head"><h3 id="appsTitle">Мои кнопки</h3><button class="btn small" id="appsEdit">Изменить</button></div>
   <div id="appsMain">
     <div class="link-box">
-      <div class="lb-title">🔗 Скопировал ссылку? Вставь — откроется на компьютере</div>
+      <div class="lb-title"><i data-ic="link" class="mi"></i> Скопировал ссылку? Вставь, откроется на компьютере</div>
       <div class="run-row">
         <input id="runCmd" type="text" inputmode="url" placeholder="Нажми сюда → «Вставить»" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <button class="btn small" id="pasteGo" title="Вставить из буфера">📋</button>
+        <button class="btn small" id="pasteGo" data-ic="copy" title="Вставить из буфера"></button>
         <button class="btn primary small" id="runGo">▶</button>
       </div>
       <div class="br-label">Сайты и ссылки открывать в:</div>
@@ -367,24 +377,24 @@
   <div class="sheet-head"><h3>Звук и приколы</h3><span id="volVal" class="muted"></span></div>
   <div class="audio-row">
     <button class="btn" id="audioBtn">📱 Звук компьютера на телефон</button>
-    <button class="btn small mute-spk" id="muteSpk" title="Без звука на компьютере">🔇 Без звука на ПК</button>
+    <button class="btn small mute-spk" id="muteSpk" title="Без звука на компьютере"><i data-ic="mute" class="bi"></i>Без звука на ПК</button>
   </div>
   <div id="volSliderRow" class="vol-row">
-    <button class="ibtn" id="volMute">🔇</button>
+    <button class="ibtn" id="volMute" data-ic="mute"></button>
     <input id="volSlider" type="range" min="0" max="100" value="50">
   </div>
   <div class="media-row">
-    <button class="rbtn" data-vol="-5">🔉</button>
+    <button class="rbtn" data-vol="-5" data-ic="speaker"></button>
     <button class="rbtn" data-key="prev">⏮</button>
     <button class="rbtn big" data-key="play">⏯</button>
     <button class="rbtn" data-key="next">⏭</button>
-    <button class="rbtn" data-vol="+5">🔊</button>
+    <button class="rbtn" data-vol="+5" data-ic="sound"></button>
   </div>
   <div class="seg snd-tabs" id="sndTabs">
-    <button data-v="my" class="on">🎵 Звуки</button>
-    <button data-v="find">🔎 Найти новый</button>
-    <button data-v="say">🗣 Сказать</button>
-    <button data-v="photo">🖼 Фото</button>
+    <button data-v="my" class="on"><i data-ic="music" class="bi"></i>Звуки</button>
+    <button data-v="find"><i data-ic="search" class="bi"></i>Найти</button>
+    <button data-v="say"><i data-ic="mic" class="bi"></i>Сказать</button>
+    <button data-v="photo"><i data-ic="image" class="bi"></i>Фото</button>
   </div>
   <div id="sndMy">
     <div class="row-between snd-bar">
@@ -442,8 +452,8 @@
   </div>
   <div id="filesPath" class="files-path"></div>
   <div class="chips">
-    <button id="filesUp">⬆️ Наверх</button>
-    <label class="chip-up" id="filesUploadWrap">⬆️ Загрузить сюда файл<input type="file" id="filesUpload" multiple hidden></label>
+    <button id="filesUp"><i data-ic="arrowup" class="bi"></i>Наверх</button>
+    <label class="chip-up" id="filesUploadWrap"><i data-ic="upload" class="bi"></i>Загрузить сюда файл<input type="file" id="filesUpload" multiple hidden></label>
   </div>
   <div id="filesUpStatus" class="files-up hidden"></div>
   <div id="filesList" class="files-list"></div>
@@ -455,7 +465,7 @@
   <div id="verCard" class="ver-card"></div>
   <div class="section-t">Окна компьютера</div>
   <div class="chips">
-    <button data-sheet="wins">🪟 Свернуть / закрыть окна</button>
+    <button data-sheet="wins"><i data-ic="windows" class="bi"></i>Свернуть / закрыть окна</button>
   </div>
   <div class="section-t">Клавиши</div>
   <div class="chips">
@@ -475,10 +485,10 @@
   <div class="section-t">Буфер обмена (телефон ⇄ компьютер)</div>
   <textarea id="clipText" placeholder="Текст или ссылка…"></textarea>
   <div class="chips">
-    <button id="clipToPc">⬆️ Отправить на компьютер</button>
-    <button id="clipFromPc">⬇️ Взять с компьютера</button>
-    <button id="clipOpen">🔗 Открыть на компьютере</button>
-    <button id="clipCopy">📋 Скопировать на телефон</button>
+    <button id="clipToPc"><i data-ic="upload" class="bi"></i>Отправить на компьютер</button>
+    <button id="clipFromPc"><i data-ic="download" class="bi"></i>Взять с компьютера</button>
+    <button id="clipOpen"><i data-ic="link" class="bi"></i>Открыть на компьютере</button>
+    <button id="clipCopy"><i data-ic="copy" class="bi"></i>Скопировать на телефон</button>
   </div>
   <div class="section-t">Картинка</div>
   <div class="seg" id="quality">
@@ -498,17 +508,17 @@
   <input id="csize" type="range" min="20" max="56" step="2" value="32">
   <div class="section-t">Компьютер</div>
   <div class="chips">
-    <a id="moreDl" class="chip-link" href="#" download>💻 Скачать PC Remote</a>
-    <button data-dark="1">🌑 Тёмный экран</button>
-    <button data-power="screen_off">💤 Выключить монитор</button>
-    <button data-power="lock">🔒 Заблокировать</button>
-    <button data-power="sleep">💤 Сон</button>
-    <button data-power="restart">🔄 Перезагрузить</button>
-    <button data-power="shutdown" class="danger">⏻ Выключить</button>
+    <a id="moreDl" class="chip-link" href="#" download><i data-ic="laptop" class="bi"></i>Скачать PC Remote</a>
+    <button data-dark="1"><i data-ic="moon" class="bi"></i>Тёмный экран</button>
+    <button data-power="screen_off"><i data-ic="monitor" class="bi"></i>Выключить монитор</button>
+    <button data-power="lock"><i data-ic="lock" class="bi"></i>Заблокировать</button>
+    <button data-power="sleep"><i data-ic="moon" class="bi"></i>Сон</button>
+    <button data-power="restart"><i data-ic="restart" class="bi"></i>Перезагрузить</button>
+    <button data-power="shutdown" class="danger"><i data-ic="power" class="bi"></i>Выключить</button>
   </div>
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.3"></script>
+<script src="s/app.js?v=4.4"></script>
 </body>
 </html>
