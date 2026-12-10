@@ -88,6 +88,23 @@ h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.01em; }
 /* ── управление ── */
 #control { background: #000; }
 #viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+
+/* режим «компьютер → компьютер» */
+#deskbar { display: none; }
+body.desktop #deskbar { display: flex; position: absolute; top: 0; left: 0; right: 0; z-index: 25; align-items: center; gap: 8px;
+  height: 46px; padding: 0 12px; background: #0e1118f2; border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: transform .25s ease; }
+body.desktop #deskbar.off { transform: translateY(-100%); }
+#deskbar .db { height: 32px; padding: 0 13px; border-radius: 9px; background: #232a3b; color: var(--text); font-size: 13px; font-weight: 600; transition: background .12s; }
+#deskbar .db:hover { background: #2e3850; }
+#deskbar .db.danger { background: #3a1d27; color: #ffb3c1; }
+#deskbar .db-name { font-weight: 700; font-size: 14px; margin-left: 4px; }
+#deskbar .db-hint { font-size: 12px; color: var(--muted); }
+#deskbar .db-sp { flex: 1; }
+body.desktop #dock, body.desktop #topbar, body.desktop #showUi, body.desktop #mjoy, body.desktop #remote,
+body.desktop #kbbar, body.desktop #fullkb { display: none !important; }
+body.desktop #cursor { display: none; }
+body.desktop #viewport { cursor: default; }
 #canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #cursor {
   position: absolute; left: 0; top: 0; width: var(--csize); height: var(--csize); pointer-events: none; z-index: 3;

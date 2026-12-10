@@ -212,7 +212,9 @@ $("#favs").addEventListener("click", (e) => {
     const f = favs.find((x) => x.id === more.dataset.more);
     const act = prompt(`«${f.name}»\n\nНапиши новое имя, чтобы переименовать,\nили «удалить», чтобы убрать из избранного:`, f.name);
     if (act == null) return;
-    if (act.trim().toLowerCase() === "удалить") setFavs(favs.filter((x) => x.id !== f.id));
+    if (act.trim().toLowerCase() === "удалить") {
+      if (confirm(`Точно убрать «${f.name}» из избранного?\n\nЧтобы снова подключиться, понадобится код с этого компьютера.`)) setFavs(favs.filter((x) => x.id !== f.id));
+    }
     else if (act.trim()) { f.name = act.trim(); f.renamed = true; setFavs(favs); }
     renderFavs();
     return;
@@ -321,8 +323,10 @@ function connect(target) {
   cur = Object.assign({}, target); info = null; authFailed = false; retry = 0; monitorIdx = 0;
   cur.cands = candidates(cur); cur.ci = 0; cur.base = cur.cands[0] || baseOf(cur.host);
   $("#tName").textContent = target.name;
+  if (DESKTOP) { $("#dbName").textContent = target.name; }
   showScreen("control");
   applyView();
+  if (DESKTOP && window.showDeskbar) window.showDeskbar();
   openWS();
 }
 let attemptT = null, authed = false;
@@ -1702,6 +1706,26 @@ $("#txtLive").onclick = () => showKeyboard();
 /* ═════════════ старт ═════════════ */
 renderFavs();
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+/* открыто на компьютере (есть настоящая мышь, нет сенсора) → режим «как за компьютером» */
+const DESKTOP = !/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) && matchMedia("(pointer: fine)").matches;
+document.body.classList.toggle("desktop", DESKTOP);
+if (DESKTOP) {
+  const bar = $("#deskbar");
+  let hideT;
+  const showBar = () => { bar.classList.remove("off"); clearTimeout(hideT); hideT = setTimeout(() => bar.classList.add("off"), 2800); };
+  window.showDeskbar = showBar;
+  document.addEventListener("pointermove", (e) => {
+    if (!$("#control").classList.contains("active")) return;
+    if (e.clientY < 58 || bar.contains(e.target)) showBar();
+  });
+  $("#dbBack").onclick = disconnect;
+  $("#dbFull").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+  bar.addEventListener("click", (e) => {
+    if (e.target.closest("[data-dk=taskmgr]")) { send({ t: "key", k: "esc", mods: ["ctrl", "shift"] }); toast("Открываю диспетчер задач"); return; }
+    const p = e.target.closest("[data-dpow]");
+    if (p) { const a = p.dataset.dpow; const ask = { lock: "Заблокировать компьютер?", sleep: "Отправить компьютер в сон?", shutdown: "Выключить компьютер?" }[a]; if (confirm(ask)) { send({ t: "power", a }); toast("Готово"); } }
+  });
+}
 const STANDALONE = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 if (IOS && !STANDALONE && !sessionStorage.getItem("pcr_noguide")) $("#guide").classList.remove("hidden");
 $("#guideSkip").onclick = () => { $("#guide").classList.add("hidden"); sessionStorage.setItem("pcr_noguide", "1"); };
