@@ -1,6 +1,6 @@
 /* PC Remote 2 — приложение для телефона */
 "use strict";
-const APP_VERSION = "4.4";
+const APP_VERSION = "4.7";
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
 const SETUP_URL = "https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe";
@@ -84,8 +84,17 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("pcr_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pcr_" + k, JSON.stringify(v)); } catch {} },
 };
+function myDeviceId() {
+  let id = store.get("device_id");
+  if (!id || typeof id !== "string" || id.length !== 8) {
+    const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    id = Array.from({ length: 8 }, () => c[Math.floor(Math.random() * c.length)]).join("");
+    store.set("device_id", id);
+  }
+  return id;
+}
 const settings = Object.assign(
-  { input: "trackpad", quality: "normal", sens: 1.6, gsens: 2.5, csize: 32, view: "screen", phoneName: "" },
+  { input: "trackpad", quality: "high", sens: 1.6, gsens: 2.5, csize: 32, view: "screen", phoneName: "" },
   store.get("settings", {})
 );
 const saveSettings = () => store.set("settings", settings);
@@ -136,12 +145,13 @@ const getFavs = () => store.get("favs", []).filter((f) => !f.expires || f.expire
 const setFavs = (f) => store.set("favs", f);
 
 const QUALITY = {
-  eco: { maxw: 960, quality: 45, fps: 10 },
-  normal: { maxw: 1280, quality: 60, fps: 20 },
-  high: { maxw: 1920, quality: 72, fps: 20 },
-  video: { maxw: 1280, quality: 66, fps: 30 },
-  fast: { maxw: 960, quality: 52, fps: 60 },
-  fast120: { maxw: 880, quality: 46, fps: 120 },
+  eco: { maxw: 1280, quality: 60, fps: 12 },
+  normal: { maxw: 1920, quality: 80, fps: 24 },
+  high: { maxw: 2560, quality: 88, fps: 26 },
+  sharp: { maxw: 3840, quality: 92, fps: 30 },   // компьютер по сети — максимальная чёткость
+  video: { maxw: 1600, quality: 74, fps: 30 },
+  fast: { maxw: 1100, quality: 56, fps: 60 },
+  fast120: { maxw: 960, quality: 48, fps: 120 },
 };
 const MODE_HINT = {
   once: "Только на этот раз.",
@@ -212,7 +222,9 @@ $("#favs").addEventListener("click", (e) => {
     const f = favs.find((x) => x.id === more.dataset.more);
     const act = prompt(`«${f.name}»\n\nНапиши новое имя, чтобы переименовать,\nили «удалить», чтобы убрать из избранного:`, f.name);
     if (act == null) return;
-    if (act.trim().toLowerCase() === "удалить") setFavs(favs.filter((x) => x.id !== f.id));
+    if (act.trim().toLowerCase() === "удалить") {
+      if (confirm(`Точно убрать «${f.name}» из избранного?\n\nЧтобы снова подключиться, понадобится код с этого компьютера.`)) setFavs(favs.filter((x) => x.id !== f.id));
+    }
     else if (act.trim()) { f.name = act.trim(); f.renamed = true; setFavs(favs); }
     renderFavs();
     return;
@@ -273,7 +285,10 @@ $("#pGo").onclick = async () => {
     if (manual) add(manual.replace(/^(https?:\/\/[^/]+).*$/, "$1"));
     const found = await findByCode(code);
     if (found) { (found.lan || []).forEach(add); add(found.tunnel); }
-    if (!HOSTED && location.protocol.startsWith("http")) add(location.origin);  // компьютер, с которого открыто приложение
+    if (!HOSTED && location.protocol.startsWith("http")) {  // приложение открыто с самого компьютера → пробуем его адрес первым
+      const o = baseOf(location.origin);
+      if (o && !bases.includes(o) && !(SECURE && o.startsWith("http:"))) bases.unshift(o);
+    }
     const body = JSON.stringify({ code, mode: pairMode, name });
     let res = null, base = null;
     // порядок: домашний адрес найденного компьютера → интернет → (в самом конце) компьютер, с которого открыто приложение
@@ -321,8 +336,18 @@ function connect(target) {
   cur = Object.assign({}, target); info = null; authFailed = false; retry = 0; monitorIdx = 0;
   cur.cands = candidates(cur); cur.ci = 0; cur.base = cur.cands[0] || baseOf(cur.host);
   $("#tName").textContent = target.name;
+  if (DESKTOP) {
+    $("#dbName").textContent = target.name;
+    // полный захват возможен только в защищённом контексте (https): тогда входим в полный экран и Keyboard Lock ловит Escape/Tab/Win.
+    // по http (локальная сеть) этого не делаем — иначе Escape уходил бы на выход из полного экрана, а не на компьютер.
+    if (navigator.keyboard && navigator.keyboard.lock) { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch {} }
+  }
   showScreen("control");
   applyView();
+  if (DESKTOP && window.showDeskbar) {
+    window.showDeskbar();
+    if (!sessionStorage.getItem("pcr_deskhint")) { sessionStorage.setItem("pcr_deskhint", "1"); setTimeout(() => toast("Управляй мышью и клавиатурой. Полный захват клавиш (Esc, Win, Tab) — кнопка ⛶ сверху", 5000), 1300); }
+  }
   openWS();
 }
 let attemptT = null, authed = false;
@@ -409,6 +434,7 @@ function onAuthFail() {
   openPair(null, "Доступ истёк или был отключён на компьютере. Введи новый код.");
 }
 function disconnect() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (settings.view === "game") send({ t: "release_all" });
   cur = null;
   clearTimeout(retryT); clearTimeout(attemptT);
@@ -454,6 +480,7 @@ setInterval(() => {
 /* ═════════════ режимы ═════════════ */
 function applyView() {
   if (settings.view === "remote") { settings.view = "screen"; saveSettings(); }  // режим «Пульт» убран
+  if (DESKTOP && settings.view === "game") { settings.view = "screen"; saveSettings(); }  // на компьютере игровой режим не нужен — есть настоящая клавиатура
   const v = settings.view;
   $("#viewport").classList.toggle("hidden", v === "remote");
   $("#remote").classList.toggle("hidden", v !== "remote");
@@ -472,7 +499,10 @@ function applyView() {
   setTimeout(layout, 30);
 }
 function updateStream() {
-  const q = QUALITY[settings.view === "game" && (settings.quality === "normal" || settings.quality === "video") ? "fast" : settings.quality] || QUALITY.normal;
+  let key = settings.quality;
+  if (DESKTOP) key = settings.view === "game" ? "fast" : "sharp";   // на компьютере по сети — максимально чёткая картинка
+  else if (settings.view === "game" && (key === "normal" || key === "video")) key = "fast";
+  const q = QUALITY[key] || QUALITY.normal;
   send({ t: "stream", on: settings.view !== "remote" && !!cur, v2: true, ...q });
 }
 function setView(v) {
@@ -789,10 +819,20 @@ document.addEventListener("gesturestart", (e) => e.preventDefault());
   const KEYMAP = { Enter: "enter", Escape: "esc", Tab: "tab", Backspace: "backspace", Delete: "delete", ArrowLeft: "left",
     ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Home: "home", End: "end", PageUp: "pageup", PageDown: "pagedown", Insert: "insert" };
   for (let i = 1; i <= 12; i++) KEYMAP["F" + i] = "f" + i;
+  let metaDown = false, metaCombo = false;
+  document.addEventListener("keyup", (e) => {
+    if (!cur || !$("#control").classList.contains("active")) return;
+    if (e.key === "Meta") { if (metaDown && !metaCombo) { e.preventDefault(); send({ t: "key", k: "win" }); } metaDown = false; }
+  });
   document.addEventListener("keydown", (e) => {
     if (!cur || !$("#control").classList.contains("active")) return;
     if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
-    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "AltGraph"].includes(e.key)) { e.preventDefault(); return; }
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "AltGraph"].includes(e.key)) {
+      if (e.key === "Meta" && !e.repeat) { metaDown = true; metaCombo = false; }  // одиночное нажатие Win → Пуск (в keyup)
+      e.preventDefault(); return;
+    }
+    if (metaDown) metaCombo = true;  // Win + клавиша = сочетание, не открываем Пуск
+    if (e.key === "Escape" && e.repeat) { e.preventDefault(); return; }  // при удержании Esc (выход из захвата) не спамим на компьютер
     const mods = [];
     if (e.ctrlKey) mods.push("ctrl");
     if (e.altKey) mods.push("alt");
@@ -1702,6 +1742,36 @@ $("#txtLive").onclick = () => showKeyboard();
 /* ═════════════ старт ═════════════ */
 renderFavs();
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+/* открыто на компьютере (есть настоящая мышь, нет сенсора) → режим «как за компьютером» */
+const DESKTOP = !/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) && matchMedia("(pointer: fine)").matches;
+document.body.classList.toggle("desktop", DESKTOP);
+if (DESKTOP) {
+  const bar = $("#deskbar");
+  let hideT;
+  const showBar = () => { bar.classList.remove("off"); clearTimeout(hideT); hideT = setTimeout(() => bar.classList.add("off"), 4500); };
+  const hideBar = () => { bar.classList.add("off"); clearTimeout(hideT); };
+  window.showDeskbar = showBar;
+  // панель прячется и открывается только по кнопке-«ушку» — не выскакивает у края и не мешает браузеру
+  $("#dbHandle").onclick = () => bar.classList.contains("off") ? showBar() : hideBar();
+  bar.addEventListener("pointermove", showBar);
+  $("#dbBack").onclick = disconnect;
+  $("#dbHide").onclick = hideBar;
+  $("#dbFull").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+  // в полноэкранном режиме перехватываем системные клавиши браузера (Esc, Tab, Ctrl+W/T, F-клавиши…) и шлём их на компьютер
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock) {
+      navigator.keyboard.lock().catch(() => {});
+      toast("Полный захват клавиш включён. Выйти — удерживай Esc", 3500);
+    } else if (navigator.keyboard && navigator.keyboard.unlock) { try { navigator.keyboard.unlock(); } catch {} }
+  });
+  bar.addEventListener("click", (e) => {
+    const s = e.target.closest("[data-dsheet]");
+    if (s) { openSheet(s.dataset.dsheet); hideBar(); return; }
+    if (e.target.closest("[data-dk=esc]")) { send({ t: "key", k: "esc" }); return; }
+    if (e.target.closest("[data-dk=win]")) { send({ t: "key", k: "win" }); return; }
+    if (e.target.closest("[data-dk=taskmgr]")) { send({ t: "key", k: "esc", mods: ["ctrl", "shift"] }); toast("Открываю диспетчер задач"); }
+  });
+}
 const STANDALONE = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 if (IOS && !STANDALONE && !sessionStorage.getItem("pcr_noguide")) $("#guide").classList.remove("hidden");
 $("#guideSkip").onclick = () => { $("#guide").classList.add("hidden"); sessionStorage.setItem("pcr_noguide", "1"); };

@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.4">
+<link rel="stylesheet" href="s/style.css?v=4.73">
 </head>
 <body>
 
@@ -85,6 +85,20 @@
   <div id="viewport">
     <canvas id="canvas"></canvas>
     <div id="cursor"></div>
+  </div>
+
+  <!-- панель для режима «компьютер → компьютер» -->
+  <button id="dbHandle" title="Меню">⋯</button>
+  <div id="deskbar" class="off">
+    <button class="db" id="dbBack">← Отключиться</button>
+    <span class="db-name" id="dbName"></span>
+    <span class="db-sp"></span>
+    <button class="db" data-dsheet="vol">Звуки и картинки</button>
+    <button class="db" data-dsheet="apps">Программы</button>
+    <button class="db" data-dsheet="files">Файлы</button>
+    <button class="db" data-dsheet="more">Ещё</button>
+    <button class="db" id="dbFull" title="Полный экран + захват клавиш">⛶</button>
+    <button class="db" id="dbHide" title="Скрыть">✕</button>
   </div>
 
   <!-- кнопка вернуть панели -->
@@ -519,6 +533,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.4"></script>
+<script src="s/app.js?v=4.73"></script>
 </body>
 </html>

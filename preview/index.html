@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="s/icons/icon-180.png">
 <link rel="icon" href="s/icons/icon-192.png">
 <link rel="manifest" href="s/manifest.json">
-<link rel="stylesheet" href="s/style.css?v=4.5p">
+<link rel="stylesheet" href="s/style.css?v=4.73p">
 </head>
 <body>
 
@@ -88,16 +88,17 @@
   </div>
 
   <!-- панель для режима «компьютер → компьютер» -->
+  <button id="dbHandle" title="Меню">⋯</button>
   <div id="deskbar" class="off">
     <button class="db" id="dbBack">← Отключиться</button>
     <span class="db-name" id="dbName"></span>
-    <span class="db-hint">Управляй мышью и клавиатурой этого компьютера</span>
     <span class="db-sp"></span>
-    <button class="db" data-dk="taskmgr">Диспетчер</button>
-    <button class="db" data-dpow="lock">Блокировка</button>
-    <button class="db" data-dpow="sleep">Сон</button>
-    <button class="db danger" data-dpow="shutdown">Выключить</button>
-    <button class="db" id="dbFull" title="Во весь экран">⛶</button>
+    <button class="db" data-dsheet="vol">Звуки и картинки</button>
+    <button class="db" data-dsheet="apps">Программы</button>
+    <button class="db" data-dsheet="files">Файлы</button>
+    <button class="db" data-dsheet="more">Ещё</button>
+    <button class="db" id="dbFull" title="Полный экран + захват клавиш">⛶</button>
+    <button class="db" id="dbHide" title="Скрыть">✕</button>
   </div>
 
   <!-- кнопка вернуть панели -->
@@ -532,6 +533,6 @@
 </div>
 
 <div id="toast"></div>
-<script src="s/app.js?v=4.5p"></script>
+<script src="s/app.js?v=4.73p"></script>
 </body>
 </html>
