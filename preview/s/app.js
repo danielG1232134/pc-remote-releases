@@ -330,6 +330,12 @@ const I18N = {
   "Проверить обновления": "Check for updates",
   "Английский": "English", "Русский": "Russian",
   "«": "“", "»": "”",
+  "В сети": "Online", "Не в сети": "Offline", "Проверяю…": "Checking…",
+  "навсегда": "forever", "через интернет": "over the internet", "дома": "at home", "до ": "until ",
+  "Точно убрать «": "Remove “", "» из избранного?": "” from saved?",
+  "Чтобы снова подключиться, понадобится код с этого компьютера.": "To connect again you'll need the code from that computer.",
+  "Напиши новое имя, чтобы переименовать,": "Type a new name to rename,",
+  "или «удалить», чтобы убрать из избранного:": "or “delete” to remove it from saved:",
 };
 let _TRL = null;
 function _trList() { if (!_TRL) _TRL = Object.keys(I18N).map((k) => [k, I18N[k]]).sort((a, b) => b[0].length - a[0].length); return _TRL; }
@@ -351,6 +357,7 @@ function translateUI() {
   document.querySelectorAll("[title]").forEach((e) => { if (/[А-Яа-яЁё]/.test(e.title)) e.title = tr(e.title); });
 }
 (function () { const _c = window.confirm.bind(window); window.confirm = (m) => _c(tr(m)); })();
+(function () { const _p = window.prompt.bind(window); window.prompt = (m, d) => _p(tr(m), d); })();
 if (document.readyState !== "loading") setTimeout(translateUI, 0); else document.addEventListener("DOMContentLoaded", translateUI);
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
@@ -529,7 +536,7 @@ function renderFavs() {
   const favs = getFavs();
   setFavs(favs);
   $("#empty").classList.toggle("hidden", favs.length > 0);
-  $("#favs").innerHTML = favs.map((f) => {
+  $("#favs").innerHTML = tr(favs.map((f) => {
     const badge = f.mode === "forever"
       ? `<span class="badge">${icon("star", "bi")}навсегда</span>`
       : `<span class="badge tmp">до ${new Date(f.expires * 1000).toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" })}</span>`;
@@ -538,9 +545,9 @@ function renderFavs() {
       : `${icon("home", "mi")} дома`;
     return `<div class="fav" data-id="${f.id}">
       <div class="pc">${icon("monitor")}<i id="st-${f.id}"></i></div>
-      <div class="info"><div class="name"><span>${esc(f.name)}</span>${badge}</div><div class="meta" id="mt-${f.id}">${meta}</div></div>
+      <div class="info"><div class="name"><span>${esc(f.name)}</span>${badge}</div><div class="meta" id="mt-${f.id}"><span class="ostat" id="ost-${f.id}">Проверяю…</span> · ${meta}</div></div>
       <button class="more" data-more="${f.id}">${icon("more")}</button></div>`;
-  }).join("");
+  }).join(""));
   favs.forEach(checkOnline);
   const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
   $("#installHint").classList.toggle("hidden", !!standalone);
@@ -553,18 +560,20 @@ async function probe(base, ms = 2500) {
 }
 async function checkOnline(f) {
   const el = document.getElementById("st-" + f.id);
+  const ost = document.getElementById("ost-" + f.id);
   try {
     let j = null;
     for (const b of candidates(f)) { try { j = await probe(b); break; } catch {} }
     if (!j) throw 0;
     if (el) el.classList.add("on");
+    if (ost) { ost.textContent = tr("В сети"); ost.className = "ostat on"; }
     if (j.pc_name && j.pc_name !== f.name && !f.renamed) {
       const favs = getFavs(), x = favs.find((y) => y.id === f.id);
       if (x) { x.name = j.pc_name; setFavs(favs); }
       const n = document.querySelector(`.fav[data-id="${f.id}"] .name span`);
       if (n) n.textContent = j.pc_name;
     }
-  } catch { if (el) el.classList.remove("on"); }
+  } catch { if (el) el.classList.remove("on"); if (ost) { ost.textContent = tr("Не в сети"); ost.className = "ostat off"; } }
 }
 $("#favs").addEventListener("click", (e) => {
   const more = e.target.closest("[data-more]");
@@ -573,7 +582,7 @@ $("#favs").addEventListener("click", (e) => {
     const f = favs.find((x) => x.id === more.dataset.more);
     const act = prompt(`«${f.name}»\n\nНапиши новое имя, чтобы переименовать,\nили «удалить», чтобы убрать из избранного:`, f.name);
     if (act == null) return;
-    if (act.trim().toLowerCase() === "удалить") {
+    if (["удалить", "delete"].includes(act.trim().toLowerCase())) {
       if (confirm(`Точно убрать «${f.name}» из избранного?\n\nЧтобы снова подключиться, понадобится код с этого компьютера.`)) setFavs(favs.filter((x) => x.id !== f.id));
     }
     else if (act.trim()) { f.name = act.trim(); f.renamed = true; setFavs(favs); }

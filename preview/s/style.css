@@ -55,6 +55,9 @@ h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.01em; }
 .fav .name { font-weight: 660; font-size: 17px; letter-spacing: -.01em; display: flex; align-items: center; gap: 7px; }
 .fav .name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fav .meta { font-size: 13px; color: var(--muted); margin-top: 1px; }
+.fav .ostat { font-weight: 600; }
+.fav .ostat.on { color: var(--ok); }
+.fav .ostat.off { color: #6a7488; }
 .fav .badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; background: #3b2f10; color: var(--star); flex: none; font-weight: 600; white-space: nowrap; }
 .fav .badge.tmp { background: #1f2a44; color: #a9bcff; }
 .fav .more { width: 38px; height: 38px; border-radius: 12px; color: var(--muted); font-size: 20px; }
