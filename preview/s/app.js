@@ -1,6 +1,357 @@
 /* PC Remote 2 — приложение для телефона */
 "use strict";
-const APP_VERSION = "4.7";
+const APP_VERSION = "4.8";
+/* ═════════════ язык интерфейса RU / EN ═════════════ */
+const LANG = (localStorage.getItem("pcr_lang") || (/^ru/i.test(navigator.language || "") ? "ru" : "en"));
+function setLang(l) { if (l === LANG) return; localStorage.setItem("pcr_lang", l); location.reload(); }
+const I18N = {
+  // — главный экран —
+  "Мои компьютеры": "My computers",
+  "Пока пусто": "Nothing here yet",
+  "Введи код с компьютера, и он появится здесь.": "Enter the code from your computer and it'll show up here.",
+  "Открой новую версию — работает везде": "Open the new version — works anywhere",
+  "Подключиться по коду": "Connect with a code",
+  "Скачать для компьютера": "Download for computer",
+  "Добавь на экран «Домой»": "Add to Home Screen",
+  "Поделиться": "Share",
+  " внизу Safari": " at the bottom of Safari",
+  "(или «⋯» → «Поделиться»)": "(or “⋯” → “Share”)",
+  "Выбери ": "Choose ",
+  "«На экран „Домой“»": "“Add to Home Screen”",
+  "«Добавить»": "“Add”",
+  "Открой ": "Open ",
+  " с экрана «Домой» и введи код": " from the Home Screen and enter the code",
+  "Займёт пару секунд, и PC Remote откроется как обычное приложение.": "Takes a couple of seconds, and PC Remote opens like a normal app.",
+  "Нажми ": "Tap ",
+  " внизу Safari": " at the bottom of Safari",
+  "Продолжить в браузере": "Continue in browser",
+  "Добавь на экран «Домой»: ": "Add to Home Screen: ",
+  // — окно кода —
+  "Подключиться": "Connect",
+  "Введи код с экрана компьютера.": "Enter the code from your computer's screen.",
+  "На сколько": "For how long",
+  "Один раз": "Once",
+  "1 час": "1 hour",
+  "24 часа": "24 hours",
+  "Навсегда": "Forever",
+  "Имя этого устройства": "This device's name",
+  "Адрес компьютера вручную ›": "Enter computer address manually ›",
+  "Отмена": "Cancel",
+  " или ": " or ",
+  "Больше код не понадобится.": "You won't need the code again.",
+  "Код нужен снова через сутки.": "You'll need the code again in a day.",
+  "Код нужен снова через час.": "You'll need the code again in an hour.",
+  "Только на этот раз.": "Just this once.",
+  // — панель компьютер→компьютер —
+  "← Отключиться": "← Disconnect",
+  "Звуки и картинки": "Sounds & images",
+  "Программы": "Programs",
+  "Файлы": "Files",
+  "Ещё": "More",
+  "Меню": "Menu",
+  "Полный экран + захват клавиш": "Fullscreen + key capture",
+  "Скрыть": "Hide",
+  // — джойстик мыши / пульт —
+  "ЛКМ": "LMB",
+  "ПКМ": "RMB",
+  "Веди пальцем — мышь едет": "Drag your finger — the mouse moves",
+  "Тап — клик · Два пальца — прокрутка": "Tap — click · Two fingers — scroll",
+  "Тап двумя — правый клик · Удержать — тащить": "Two-finger tap — right-click · Hold — drag",
+  "Пробел": "Space",
+  "Тёмный экран": "Dark screen",
+  "🌑 Тёмный экран": "🌑 Dark screen",
+  "Звук на телефон": "Sound to phone",
+  "📱 Звук на телефон": "📱 Sound to phone",
+  // — игра —
+  "⬅ джойстик (WASD)": "⬅ joystick (WASD)",
+  "камера: веди пальцем ➡": "camera: drag your finger ➡",
+  "Бег": "Run",
+  "Присесть": "Crouch",
+  "Прицел": "Aim",
+  "Прыжок": "Jump",
+  "Огонь": "Fire",
+  "Поверни телефон горизонтально": "Turn your phone sideways",
+  "(выключи «Блокировку ориентации» в Пункте управления)": "(turn off Orientation Lock in Control Center)",
+  "Играть так": "Play like this",
+  // — верхняя панель —
+  "Компьютер": "Computer",
+  "подключение…": "connecting…",
+  "Экран": "Screen",
+  "Игра": "Game",
+  "Скрыть панели": "Hide panels",
+  "Трекпад": "Trackpad",
+  "Точный": "Precise",
+  "Джойстик": "Joystick",
+  // — нижнее меню —
+  "Клавиатура": "Keyboard",
+  "Окна": "Windows",
+  "Звуки": "Sounds",
+  // — Alt-Tab —
+  "Выбор окна": "Pick a window",
+  " — стрелками или нажми на окно мышкой": " — use arrows or tap a window",
+  "✓ Открыть": "✓ Open",
+  // — клавиатура —
+  "⌨ Вся": "⌨ Full",
+  "Клавиатура компьютера": "Computer keyboard",
+  "Подключаюсь…": "Connecting…",
+  "Назад": "Back",
+  // — лист: текст —
+  "Написать текст": "Type text",
+  "⌨️ Печатать сразу": "⌨️ Type live",
+  "Напиши или надиктуй 🎤 — текст напечатается на компьютере": "Type or dictate 🎤 — it'll be typed on the computer",
+  "Отправить + Enter": "Send + Enter",
+  "Отправить": "Send",
+  // — лист: окна —
+  "Окна и вкладки": "Windows & tabs",
+  "🔽 Свернуть активное": "🔽 Minimize active",
+  "🖥 Рабочий стол": "🖥 Desktop",
+  "Все окна": "All windows",
+  "‹ Вкладка": "‹ Tab",
+  "Вкладка ›": "Tab ›",
+  "＋ Вкладка": "＋ Tab",
+  "✕ Вкладка": "✕ Tab",
+  "‹ Стол": "‹ Desktop",
+  "Стол ›": "Desktop ›",
+  // — лист: кнопки/программы —
+  "Мои кнопки": "My buttons",
+  "Изменить": "Edit",
+  "Скопировал ссылку? Вставь, откроется на компьютере": "Copied a link? Paste it — it'll open on the computer",
+  "Нажми сюда → «Вставить»": "Tap here → Paste",
+  "Вставить из буфера": "Paste from clipboard",
+  "Сайты и ссылки открывать в:": "Open sites & links in:",
+  "Здесь будут твои кнопки": "Your buttons will be here",
+  "Добавь программы и сайты, которые открываешь чаще всего — они будут только на этом компьютере.": "Add the programs and sites you open most — they stay on this computer only.",
+  "＋ Добавить кнопку": "＋ Add button",
+  "🖥 Программа": "🖥 Program",
+  "🌐 Сайт": "🌐 Site",
+  "⚙ Своё": "⚙ Custom",
+  "🔍 Найти программу на компьютере": "🔍 Find a program on the computer",
+  "Адрес, например youtube.com": "Address, e.g. youtube.com",
+  "Название кнопки": "Button name",
+  "Кинопоиск": "Kinopoisk",
+  "Открывать в браузере": "Open in browser",
+  "＋ Добавить сайт": "＋ Add site",
+  "Название": "Name",
+  "Сайт, видео, программа, файл или папка": "Site, video, program, file or folder",
+  "＋ Добавить": "＋ Add",
+  "‹ Готово": "‹ Done",
+  "Кнопка": "Button",
+  "Открыть сейчас в…": "Open now in…",
+  "✏️ Переименовать": "✏️ Rename",
+  "🗑 Удалить кнопку": "🗑 Delete button",
+  // — лист: звук —
+  "Звук и приколы": "Sound & fun",
+  "📱 Звук компьютера на телефон": "📱 Computer sound to phone",
+  "Без звука на компьютере": "Mute on the computer",
+  "Без звука на ПК": "Mute PC",
+  "Найти": "Find",
+  "Сказать": "Say",
+  "Фото": "Photo",
+  "＋ Загрузить свой звук с телефона": "＋ Upload your own sound from phone",
+  "Долгое нажатие на свой звук — удалить": "Long-press your sound to delete",
+  "Например: pig, laugh, airhorn, взрыв…": "E.g.: pig, laugh, airhorn, boom…",
+  "🐷 Свинья": "🐷 Pig",
+  "😂 Смех": "😂 Laugh",
+  "📯 Дудка": "📯 Air horn",
+  "👏 Аплодисменты": "👏 Applause",
+  "🥁 Барабаны": "🥁 Drums",
+  "🐱 Кошка": "🐱 Cat",
+  "🐶 Собака": "🐶 Dog",
+  "💥 Взрыв": "💥 Boom",
+  "😱 Крик": "😱 Scream",
+  "🎺 Провал": "🎺 Fail",
+  "🤪 Мультяшные": "🤪 Cartoon",
+  "🦗 Тишина": "🦗 Crickets",
+  "Ищи лучше по-английски: airhorn, laugh, fail, pig, wow…": "Search works best in English: airhorn, laugh, fail, pig, wow…",
+  "📷 Выбери фото — оно появится на экране компьютера": "📷 Pick a photo — it'll show on the computer screen",
+  "На весь экран": "Fullscreen",
+  "Окошком": "Windowed",
+  "5 сек": "5 sec",
+  "15 сек": "15 sec",
+  "Пока не закрою": "Until I close it",
+  "✕ Убрать": "✕ Remove",
+  "🖼 Показать на компьютере": "🖼 Show on computer",
+  "На компьютере картинка закрывается кликом или Esc.": "On the computer the image closes with a click or Esc.",
+  "Например: Привет, я компьютер!": "E.g.: Hi, I'm your computer!",
+  "Всем привет!": "Hello everyone!",
+  "Ты проиграл": "You lost",
+  "Внимание, внимание!": "Attention, attention!",
+  "Я слежу за тобой": "I'm watching you",
+  "Иди спать": "Go to sleep",
+  // — лист: файлы —
+  "Файлы компьютера": "Computer files",
+  "Наверх": "Up",
+  "Загрузить сюда файл": "Upload a file here",
+  "Выбери диск или папку": "Choose a drive or folder",
+  // — лист: ещё —
+  "Окна компьютера": "Computer windows",
+  "Свернуть / закрыть окна": "Minimize / close windows",
+  "Клавиши": "Keys",
+  "Копировать": "Copy",
+  "Вставить": "Paste",
+  "Отменить": "Undo",
+  "Выделить всё": "Select all",
+  "Пуск": "Start",
+  "F11 весь экран": "F11 fullscreen",
+  "F5 обновить": "F5 refresh",
+  "Alt+F4 закрыть": "Alt+F4 close",
+  "Диспетчер": "Task Manager",
+  "Скриншот": "Screenshot",
+  "Буфер обмена (телефон ⇄ компьютер)": "Clipboard (phone ⇄ computer)",
+  "Текст или ссылка…": "Text or link…",
+  "Отправить на компьютер": "Send to computer",
+  "Взять с компьютера": "Take from computer",
+  "Открыть на компьютере": "Open on computer",
+  "Скопировать на телефон": "Copy to phone",
+  "Картинка": "Image",
+  "Эконом": "Eco",
+  "Обычное": "Normal",
+  "Чёткое": "Sharp",
+  "🎬 Видео": "🎬 Video",
+  "🎮 60 к/с": "🎮 60 fps",
+  "⚡ 120 к/с": "⚡ 120 fps",
+  "120 к/с — для быстрых игр. Реальная плавность зависит от мощности компьютера и скорости сети.": "120 fps — for fast games. Real smoothness depends on your computer's power and network speed.",
+  "Скорость мыши": "Mouse speed",
+  "Камера в игре": "In-game camera",
+  "Размер курсора": "Cursor size",
+  "Скачать PC Remote": "Download PC Remote",
+  "Выключить монитор": "Turn off monitor",
+  "Заблокировать": "Lock",
+  "Сон": "Sleep",
+  "Перезагрузить": "Restart",
+  "Выключить": "Shut down",
+  "Язык": "Language",
+  // — динамические сообщения —
+  "Код — 6 цифр": "Code — 6 digits",
+  "Ищу компьютер через интернет…": "Looking for the computer over the internet…",
+  "Ищу компьютер…": "Looking for the computer…",
+  "Подключаюсь через интернет…": "Connecting over the internet…",
+  "Код не найден. Проверь, что он совпадает с кодом на экране компьютера сейчас (он меняется каждые 10 минут), и что PC Remote там запущен.": "Code not found. Make sure it matches the code on the computer's screen right now (it changes every 10 minutes) and that PC Remote is running there.",
+  "Компьютер нашёлся, но сеть, к которой подключён телефон, не пускает к нему (часто так делают школьный, рабочий или гостевой Wi‑Fi и фильтры провайдера). Попробуй другую сеть, например мобильный интернет или домашний Wi‑Fi.": "The computer was found, but the network your device is on won't let it reach the computer (school, work or guest Wi‑Fi and provider filters often do this). Try another network, e.g. mobile data or home Wi‑Fi.",
+  "Компьютер не отвечает. Пробую ещё раз…\n(он включён и PC Remote запущен?)": "The computer isn't responding. Trying again…\n(is it on and is PC Remote running?)",
+  "Неверный код. Посмотри новый в панели PC Remote на компьютере.": "Wrong code. Check the new one in the PC Remote panel on the computer.",
+  "Неверный код": "Wrong code",
+  "Нет связи с интернетом (не получилось проверить код). Проверь интернет на телефоне и нажми ещё раз.": "No internet connection (couldn't check the code). Check your phone's internet and try again.",
+  "Нет связи с компьютером. Переподключаюсь…": "No connection to the computer. Reconnecting…",
+  "Доступ истёк или был отключён на компьютере. Введи новый код.": "Access expired or was turned off on the computer. Enter a new code.",
+  "нет связи": "no connection",
+  "через интернет": "over the internet",
+  "Готово": "Done",
+  "Ошибка": "Error",
+  "ошибка": "error",
+  "Не получилось": "Didn't work",
+  "Не получилось загрузить": "Upload failed",
+  "Не получилось открыть фото": "Couldn't open the photo",
+  "Не получилось отправить фото": "Couldn't send the photo",
+  "Не получилось показать фото": "Couldn't show the photo",
+  "Не получилось проиграть": "Couldn't play",
+  "Отправляю фото…": "Sending photo…",
+  "🖼 Фото на экране компьютера!": "🖼 Photo is on the computer screen!",
+  "Сначала выбери фото": "Pick a photo first",
+  "Сначала вставь или напиши текст": "Paste or type some text first",
+  "Отправлено + Enter": "Sent + Enter",
+  "Отправлено": "Sent",
+  "Убрано": "Removed",
+  "Экран компьютера снова виден": "The computer screen is visible again",
+  "Тёмный экран: ВКЛ": "Dark screen: ON",
+  "🌑 Монитор чёрный, а картинка на телефоне идёт. На компьютере убрать — Ctrl+Alt+B": "🌑 Monitor is black, but the picture still streams to the phone. On the computer press Ctrl+Alt+B to turn it off",
+  "Открываю диспетчер задач": "Opening Task Manager",
+  "Открываю": "Opening",
+  "🔗 Открываю на компьютере: ": "🔗 Opening on the computer: ",
+  "🕶 Открываю в режиме инкогнито": "🕶 Opening in incognito",
+  " в режиме инкогнито": " in incognito",
+  "📋 Скопировано": "📋 Copied",
+  "⬇️ Взял текст с компьютера": "⬇️ Took text from the computer",
+  "⬆️ Текст в буфере компьютера — там можно нажать Ctrl+V": "⬆️ Text is in the computer's clipboard — you can press Ctrl+V there",
+  "Буфер компьютера пустой": "The computer's clipboard is empty",
+  "Буфер пустой": "Clipboard is empty",
+  "Выдели текст и нажми «Скопировать»": "Select text and tap “Copy”",
+  "Нажми в поле и выбери «Вставить» — ссылка сразу откроется": "Tap the field and choose “Paste” — the link will open right away",
+  "Напиши адрес сайта": "Type a website address",
+  "Нужны название и что запускать": "Name and what to run are required",
+  "Добавить кнопку": "Add button",
+  "🔊 Играет на компьютере": "🔊 Playing on the computer",
+  "Послушать на телефоне": "Listen on the phone",
+  "Как назвать звук?": "Name this sound?",
+  "Новое название:": "New name:",
+  "Сохранить": "Save",
+  "Звук на телефоне: <b>ВКЛ</b>": "Sound on the phone: <b>ON</b>",
+  "Звук: ВКЛ": "Sound: ON",
+  "Звук компьютера на телефон": "Computer sound to phone",
+  "Нажми «Звук» ещё раз — iPhone заблокировал воспроизведение": "Tap “Sound” again — iPhone blocked playback",
+  "🗣 Говорю…": "🗣 Speaking…",
+  "Включить на компьютере": "Turn on at the computer",
+  "без звука": "muted",
+  "Перетаскивание — веди палец": "Drag — move your finger",
+  "Панели скрыты — кнопка ☰ в углу вернёт их": "Panels hidden — the ☰ button in the corner brings them back",
+  "Полный захват клавиш включён. Выйти — удерживай Esc": "Full key capture is on. Hold Esc to exit",
+  "Управляй мышью и клавиатурой. Полный захват клавиш (Esc, Win, Tab) — кнопка ⛶ сверху": "Control the mouse and keyboard. Full key capture (Esc, Win, Tab) — the ⛶ button on top",
+  "🎯 Точный: курсор едет за пальцем как по картинке, медленно — точнее. Лупа показывает цель. Тап — клик туда, где курсор": "🎯 Precise: the cursor follows your finger like on an image; slower is more exact. The loupe shows the target. Tap — click where the cursor is",
+  "🕹 Джойстик: веди джойстик — курсор плывёт. Справа ЛКМ, ПКМ и прокрутка": "🕹 Joystick: drag the joystick — the cursor glides. LMB, RMB and scroll are on the right",
+  "🖱️ Трекпад: веди пальцем — мышь едет, тап — клик, удержать — тащить": "🖱️ Trackpad: drag your finger — the mouse moves, tap — click, hold — drag",
+  "Выбери окно: ◀ ▶ или нажми на него": "Pick a window: ◀ ▶ or tap it",
+  "Проверяю обновления…": "Checking for updates…",
+  "У тебя последняя версия ✓": "You're on the latest version ✓",
+  "Есть обновление ": "Update available ",
+  "⬆️ Доступно обновление PC Remote ": "⬆️ PC Remote update available ",
+  "Приложение обновилось": "The app has updated",
+  "Нажми, чтобы загрузить новую версию": "Tap to load the new version",
+  "Доступна версия ": "Version available ",
+  "⚠️ PC Remote на компьютере работает без прав администратора — диспетчер задач и игры могут не слушаться. Запусти START.bat ещё раз.": "⚠️ PC Remote on the computer is running without administrator rights — Task Manager and games may not respond. Run START.bat again.",
+  "Выключить компьютер? Включить его с телефона потом не получится.": "Shut down the computer? You won't be able to turn it back on from the phone.",
+  "Заблокировать? Пока на компьютере не введут пароль, управлять им с телефона не получится.": "Lock it? Until someone enters the password on the computer, you won't be able to control it from the phone.",
+  "Отправить компьютер в сон? Разбудить его с телефона не получится.": "Put the computer to sleep? You won't be able to wake it from the phone.",
+  "Перезагрузить компьютер?": "Restart the computer?",
+  "Телефон": "Phone",
+  "Все": "All",
+  "Мои": "Mine",
+  "Разное": "Other",
+  "Монитор ": "Monitor ",
+  "удалить": "delete",
+  "Удалить звук «": "Delete sound “",
+  "Загружаю «": "Uploading “",
+  "Звук «": "Sound “",
+  "» добавлен 🎵": "” added 🎵",
+  "Не удалось отправить «": "Couldn't send “",
+  "Отправляю «": "Sending “",
+  "✅ Отправлено на компьютер: ": "✅ Sent to the computer: ",
+  " из ": " of ",
+  "Подключаюсь к «": "Connecting to “",
+  "⬇️ Скачиваю «": "⬇️ Downloading “",
+  "свёрнуто": "minimized",
+  " дома": " at home",
+  " ГБ": " GB", " МБ": " MB", " КБ": " KB",
+  "к/с": "fps", "Мбит/с": "Mbps",
+  "Твой код (действует 10 минут)": "Your code (valid for 10 minutes)",
+  " на компьютере · приложение ": " on the computer · app ",
+  "Новые возможности и исправления": "New features and fixes",
+  "Обновить": "Update",
+  "Перезапустить": "Restart",
+  "Проверить обновления": "Check for updates",
+  "Английский": "English", "Русский": "Russian",
+  "«": "“", "»": "”",
+};
+let _TRL = null;
+function _trList() { if (!_TRL) _TRL = Object.keys(I18N).map((k) => [k, I18N[k]]).sort((a, b) => b[0].length - a[0].length); return _TRL; }
+function tr(s) {
+  if (LANG !== "en" || s == null) return s;
+  s = String(s);
+  if (!/[А-Яа-яЁё]/.test(s)) return s;
+  for (const [ru, en] of _trList()) if (s.indexOf(ru) >= 0) s = s.split(ru).join(en);
+  return s;
+}
+function translateUI() {
+  if (LANG !== "en") return;
+  document.documentElement.lang = "en";
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  const nodes = []; let node;
+  while ((node = walker.nextNode())) if (/[А-Яа-яЁё]/.test(node.nodeValue)) nodes.push(node);
+  for (const n of nodes) { const t2 = tr(n.nodeValue); if (t2 !== n.nodeValue) n.nodeValue = t2; }
+  document.querySelectorAll("[placeholder]").forEach((e) => { if (/[А-Яа-яЁё]/.test(e.placeholder)) e.placeholder = tr(e.placeholder); });
+  document.querySelectorAll("[title]").forEach((e) => { if (/[А-Яа-яЁё]/.test(e.title)) e.title = tr(e.title); });
+}
+(function () { const _c = window.confirm.bind(window); window.confirm = (m) => _c(tr(m)); })();
+if (document.readyState !== "loading") setTimeout(translateUI, 0); else document.addEventListener("DOMContentLoaded", translateUI);
 /* Приложение открыто с постоянного адреса в интернете (GitHub Pages), а не с самого компьютера */
 const HOSTED = /github\.io$/.test(location.hostname);
 const SETUP_URL = "https://github.com/danielG1232134/pc-remote-releases/raw/main/PCRemote-Setup.exe";
@@ -163,7 +514,7 @@ const MODE_HINT = {
 let toastT;
 function toast(text, ms = 1800) {
   const t = $("#toast");
-  t.textContent = text;
+  t.textContent = tr(text);
   t.classList.add("show");
   clearTimeout(toastT);
   toastT = setTimeout(() => t.classList.remove("show"), ms);
@@ -237,14 +588,14 @@ $("#favs").addEventListener("click", (e) => {
 let pairMode = "forever";
 function guessPhoneName() {
   const ua = navigator.userAgent;
-  return /iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : "Телефон";
+  return /iPad/.test(ua) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : tr("Телефон");
 }
 function openPair(host, err) {
   $("#pHost").value = host || "";
   $("#pHost").classList.toggle("hidden", !host);
   $("#pCode").value = "";
   $("#pName").value = settings.phoneName || guessPhoneName();
-  $("#pErr").textContent = err || "";
+  $("#pErr").textContent = tr(err || "");
   setPairMode(pairMode);
   $("#pairSheet").classList.remove("hidden");
   setTimeout(() => $("#pCode").focus(), 300);
@@ -252,7 +603,7 @@ function openPair(host, err) {
 function setPairMode(v) {
   pairMode = v;
   $$("#pMode button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  $("#pModeHint").textContent = MODE_HINT[v];
+  $("#pModeHint").textContent = tr(MODE_HINT[v]);
 }
 $("#pMode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setPairMode(b.dataset.v); });
 $("#btnPair").onclick = () => openPair();
@@ -275,9 +626,9 @@ $("#pGo").onclick = async () => {
   const code = $("#pCode").value.replace(/\D/g, "");
   const name = $("#pName").value.trim() || guessPhoneName();
   const manual = $("#pHost").classList.contains("hidden") ? "" : $("#pHost").value.trim();
-  if (code.length !== 6) return ($("#pErr").textContent = "Код — 6 цифр");
+  if (code.length !== 6) return ($("#pErr").textContent = tr("Код — 6 цифр"));
   settings.phoneName = name; saveSettings();
-  $("#pGo").disabled = true; $("#pGo").textContent = "Ищу компьютер…";
+  $("#pGo").disabled = true; $("#pGo").textContent = tr("Ищу компьютер…");
   $("#pErr").textContent = "";
   try {
     const bases = [];
@@ -295,7 +646,7 @@ $("#pGo").onclick = async () => {
     let wrong = null;
     for (let round = 0; round < 2 && !res; round++) {
       for (const b of bases) {
-        $("#pGo").textContent = /trycloudflare/.test(b) ? "Подключаюсь через интернет…" : "Подключаюсь…";
+        $("#pGo").textContent = tr(/trycloudflare/.test(b) ? "Подключаюсь через интернет…" : "Подключаюсь…");
         const r = await tryPair(b, body);
         if (!r) continue;
         if (!r.ok && found && b === location.origin) { wrong = wrong || r; continue; }  // это не тот компьютер
@@ -320,8 +671,8 @@ $("#pGo").onclick = async () => {
     renderFavs();
     connect(target);
   } catch (e) {
-    $("#pErr").textContent = e.message;
-  } finally { $("#pGo").disabled = false; $("#pGo").textContent = "Подключиться"; }
+    $("#pErr").textContent = tr(e.message);
+  } finally { $("#pGo").disabled = false; $("#pGo").textContent = tr("Подключиться"); }
 };
 $("#pCode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#pGo").click(); });
 
@@ -442,7 +793,7 @@ function disconnect() {
   closeSheets(); hideKeyboard();
   showScreen("home"); renderFavs();
 }
-function showConn(text) { $("#connText").textContent = text; $("#connOverlay").classList.remove("hidden"); }
+function showConn(text) { $("#connText").textContent = tr(text); $("#connOverlay").classList.remove("hidden"); }
 function hideConn() { $("#connOverlay").classList.add("hidden"); }
 $("#connBack").onclick = disconnect;
 $("#btnBack").onclick = disconnect;
@@ -471,9 +822,9 @@ document.addEventListener("visibilitychange", () => {
 setInterval(() => {
   if (!cur) return;
   const st = $("#tStatus");
-  if (!ws || ws.readyState !== 1) st.textContent = "нет связи";
+  if (!ws || ws.readyState !== 1) st.textContent = tr("нет связи");
   else if (settings.view === "remote") st.textContent = "● пульт";
-  else st.textContent = `● ${/trycloudflare/.test(cur.base) ? "🌍 " : ""}${frames} к/с · ${(bytes * 8 / 1e6).toFixed(1)} Мбит/с`;
+  else st.textContent = tr(`● ${/trycloudflare/.test(cur.base) ? "🌍 " : ""}${frames} к/с · ${(bytes * 8 / 1e6).toFixed(1)} Мбит/с`);
   frames = 0; bytes = 0;
 }, 1000);
 
@@ -1272,7 +1623,7 @@ function renderUpdate() {
   if (u) h += `<div class="upd"><div><b>Доступна версия ${esc(u.version)}</b><small>${esc((u.notes || "Новые возможности и исправления").split("\n")[0].slice(0, 90))}</small></div><button class="btn primary small" id="updGo">Обновить</button></div>`;
   if (stale) h += `<div class="upd"><div><b>Приложение обновилось</b><small>Нажми, чтобы загрузить новую версию</small></div><button class="btn primary small" id="appReload">Перезапустить</button></div>`;
   if (!u && !stale) h += `<button class="link-btn" id="updCheck">Проверить обновления</button>`;
-  $("#verCard").innerHTML = h;
+  $("#verCard").innerHTML = tr(h);
   $("[data-sheet=more]").classList.toggle("badge-dot", !!u || !!stale);
 }
 let updChecking = false;
@@ -1308,7 +1659,7 @@ async function filesLoad(path) {
     const j = await r.json();
     if (j.error) { $("#filesList").innerHTML = `<div class="files-empty">${esc(j.error)}</div>`; return; }
     filesCur = j.roots ? null : { path: j.path, parent: j.parent };
-    $("#filesPath").textContent = j.roots ? "Выбери диск или папку" : j.path;
+    $("#filesPath").textContent = j.roots ? tr("Выбери диск или папку") : j.path;
     $("#filesUp").style.display = j.roots ? "none" : "";
     $("#filesUploadWrap").style.display = j.roots ? "none" : "";
     const es = j.entries || [];
@@ -1340,15 +1691,15 @@ $("#filesUpload").addEventListener("change", async (e) => {
   const st = $("#filesUpStatus"); st.classList.remove("hidden");
   let done = 0;
   for (const f of list) {
-    st.textContent = `Отправляю «${f.name}»… (${done + 1}/${list.length})`;
+    st.textContent = tr(`Отправляю «${f.name}»… (${done + 1}/${list.length})`);
     try {
       const r = await fetch(`${cur.base}/api/fs/put?t=${encodeURIComponent(cur.token)}&dir=${encodeURIComponent(filesCur.path)}&name=${encodeURIComponent(f.name)}`, { method: "POST", body: f });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || "ошибка");
       done++;
-    } catch (err) { st.textContent = "Не удалось отправить «" + f.name + "»: " + err.message; await new Promise((r) => setTimeout(r, 1800)); }
+    } catch (err) { st.textContent = tr("Не удалось отправить «") + f.name + "»: " + err.message; await new Promise((r) => setTimeout(r, 1800)); }
   }
-  st.textContent = `✅ Отправлено на компьютер: ${done} из ${list.length}`;
+  st.textContent = tr(`✅ Отправлено на компьютер: ${done} из ${list.length}`);
   filesOpen();
   setTimeout(() => st.classList.add("hidden"), 3500);
 });
@@ -1357,7 +1708,7 @@ function closeSheets(keepBg) {
   if (!keepBg) $("#sheetBg").classList.add("hidden");
   showAdd(false);
   $("#appGrid").classList.remove("editing");
-  $("#appsEdit").textContent = "Изменить";
+  $("#appsEdit").textContent = tr("Изменить");
   document.activeElement && document.activeElement.blur && document.activeElement !== kbInput && document.activeElement.blur();
 }
 $("#sheetBg").onclick = () => closeSheets();
@@ -1436,7 +1787,7 @@ function showAdd(on, tab) {
   $("#appsMain").classList.toggle("hidden", on);
   $("#addView").classList.toggle("hidden", !on);
   $("#appsEdit").classList.toggle("hidden", on || !(info && info.apps.length));
-  $("#appsTitle").textContent = on ? "Добавить кнопку" : "Мои кнопки";
+  $("#appsTitle").textContent = tr(on ? "Добавить кнопку" : "Мои кнопки");
   if (on) setAddTab(tab || "app");
 }
 function setAddTab(v) {
@@ -1498,7 +1849,7 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-addopen]
     $("#tileMenu").classList.add("hidden");
   };
 })();
-$("#appsEdit").onclick = () => { const on = $("#appGrid").classList.toggle("editing"); $("#appsEdit").textContent = on ? "Готово" : "Изменить"; };
+$("#appsEdit").onclick = () => { const on = $("#appGrid").classList.toggle("editing"); $("#appsEdit").textContent = tr(on ? "Готово" : "Изменить"); };
 
 // программы с компьютера
 $("#allSearch").addEventListener("input", renderAllApps);
@@ -1794,3 +2145,13 @@ if (!HOSTED && IOS && /^(192\.168|10\.|172\.)/.test(location.hostname)) $("#goUn
   if (!getFavs().length) openPair();
 })();
 setInterval(() => { if (!cur) getFavs().forEach(checkOnline); }, 5000);
+
+/* ═════════════ переключатель языка RU / EN ═════════════ */
+(function () {
+  const seg = document.getElementById("langSeg");
+  if (!seg) return;
+  seg.querySelectorAll("button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.lang === LANG);
+    b.addEventListener("click", () => setLang(b.dataset.lang));
+  });
+})();
